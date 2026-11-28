@@ -1,0 +1,1114 @@
+﻿<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0369a1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>NutriScan AI — Nutrition & Cuisine Intelligente</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Cairo:wght@500;700;800;900&family=Noto+Sans+SC:wght@500;700;900&family=Heebo:wght@500;700;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        body {
+            font-family: 'Inter', 'Cairo', 'Noto Sans SC', 'Heebo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes pulseScan {
+            0%, 100% { transform: translateY(0%); opacity: 0.7; }
+            50% { transform: translateY(100%); opacity: 1; }
+        }
+        .scan-line { animation: pulseScan 2.2s ease-in-out infinite; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col pb-24 md:pb-8">
+
+    <!-- En-tête Supérieur (Thème Bleu Océan & Orange) -->
+    <header class="sticky top-0 z-40 bg-gradient-to-r from-sky-900 via-sky-800 to-cyan-800 text-white shadow-lg border-b border-sky-700/60">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <!-- Logo Tricolore NutriScan AI -->
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('profile')">
+                <div class="w-10 h-10 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shadow-inner relative">
+                    <i class="ph-bold ph-scan text-orange-400 text-2xl"></i>
+                    <i class="ph-fill ph-leaf text-emerald-400 text-xs absolute"></i>
+                </div>
+                <div>
+                    <div class="text-lg sm:text-xl font-black tracking-tight leading-none flex items-center gap-1">
+                        <span class="text-emerald-400">Nutri</span><span class="text-red-500">Scan</span>
+                        <span class="px-1.5 py-0.5 rounded-md bg-orange-500 text-white text-[10px] font-extrabold tracking-wider">AI</span>
+                    </div>
+                    <p id="header-subtitle" class="text-[11px] text-sky-200 font-medium mt-0.5">Cuisine & Nutrition Intelligente</p>
+                </div>
+            </div>
+
+            <!-- Sélecteur de Langues (5 Langues) -->
+            <div class="flex items-center gap-1 bg-sky-950/60 p-1 rounded-xl border border-sky-700/60">
+                <button onclick="setLanguage('fr')" data-lang="fr" class="lang-btn px-2 py-1 rounded-lg text-xs font-extrabold transition-all bg-orange-500 text-white">FR</button>
+                <button onclick="setLanguage('ar')" data-lang="ar" class="lang-btn px-2 py-1 rounded-lg text-xs font-extrabold transition-all text-sky-200 hover:text-white">AR</button>
+                <button onclick="setLanguage('zh')" data-lang="zh" class="lang-btn px-2 py-1 rounded-lg text-xs font-extrabold transition-all text-sky-200 hover:text-white">中文</button>
+                <button onclick="setLanguage('ru')" data-lang="ru" class="lang-btn px-2 py-1 rounded-lg text-xs font-extrabold transition-all text-sky-200 hover:text-white">RU</button>
+                <button onclick="setLanguage('he')" data-lang="he" class="lang-btn px-2 py-1 rounded-lg text-xs font-extrabold transition-all text-sky-200 hover:text-white">עב</button>
+            </div>
+        </div>
+
+        <!-- Barre de progression guidée en 3 étapes -->
+        <div class="bg-sky-950/50 border-t border-sky-700/40">
+            <div class="max-w-5xl mx-auto px-4 py-2 flex items-center justify-between text-[11px] sm:text-xs font-bold overflow-x-auto no-scrollbar gap-2">
+                <button onclick="switchTab('profile')" id="step-pill-profile" class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500 text-white shrink-0 transition-all">
+                    <span class="w-4 h-4 rounded-full bg-white text-orange-600 text-[10px] font-black flex items-center justify-center">1</span>
+                    <span id="step1-lbl">Mes Besoins</span>
+                </button>
+                <i class="ph-bold ph-caret-right text-sky-400 shrink-0"></i>
+                <button onclick="switchTab('kitchen')" id="step-pill-kitchen" class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-sky-200 hover:bg-white/20 shrink-0 transition-all">
+                    <span class="w-4 h-4 rounded-full bg-sky-800 text-white text-[10px] font-black flex items-center justify-center">2</span>
+                    <span id="step2-lbl">Ma Cuisine</span>
+                    <span id="kitchen-count-badge" class="px-1.5 py-0.2 rounded-full bg-orange-500 text-white text-[10px]">0</span>
+                </button>
+                <i class="ph-bold ph-caret-right text-sky-400 shrink-0"></i>
+                <button onclick="switchTab('diet')" id="step-pill-diet" class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-sky-200 hover:bg-white/20 shrink-0 transition-all">
+                    <span class="w-4 h-4 rounded-full bg-sky-800 text-white text-[10px] font-black flex items-center justify-center">3</span>
+                    <span id="step3-lbl">Mes 3 Repas</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Bureau (Desktop) -->
+    <nav class="hidden md:block max-w-5xl w-full mx-auto px-4 pt-5">
+        <div class="grid grid-cols-4 gap-2.5 bg-white p-2 rounded-2xl shadow-sm border border-slate-200">
+            <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn py-2.5 px-4 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 bg-sky-900 text-white shadow-sm transition-all">
+                <i class="ph-bold ph-user-focus text-base text-orange-400"></i> <span id="nav-profile-d">1. Profil & Besoins</span>
+            </button>
+            <button onclick="switchTab('kitchen')" data-tab="kitchen" class="nav-btn py-2.5 px-4 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100 transition-all">
+                <i class="ph-bold ph-cooking-pot text-base text-orange-500"></i> <span id="nav-kitchen-d">2. Ma Cuisine</span>
+            </button>
+            <button onclick="switchTab('diet')" data-tab="diet" class="nav-btn py-2.5 px-4 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100 transition-all">
+                <i class="ph-bold ph-fork-knife text-base text-orange-500"></i> <span id="nav-diet-d">3. Mes 3 Repas</span>
+            </button>
+            <button onclick="switchTab('history')" data-tab="history" class="nav-btn py-2.5 px-4 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100 transition-all">
+                <i class="ph-bold ph-clock-counter-clockwise text-base text-orange-500"></i> <span id="nav-history-d">4. Historique</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Contenu Principal -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 pt-5 space-y-6">
+
+        <!-- ==================== ONGLET 1 : PROFIL & BESOINS ==================== -->
+        <section id="tab-profile" class="tab-section space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Formulaire Paramètres Corporels -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+                    <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
+                        <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center">
+                            <i class="ph-bold ph-sliders-horizontal text-lg"></i>
+                        </div>
+                        <div>
+                            <h2 id="prof-title" class="text-base sm:text-lg font-black text-sky-950">Calcul de vos Besoins Journaliers</h2>
+                            <p id="prof-sub" class="text-xs text-slate-500">Renseignez votre profil pour calibrer vos 3 repas</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div>
+                            <label id="lbl-gender" class="block text-[11px] font-bold text-slate-600 mb-1">Sexe</label>
+                            <select id="inp-gender" onchange="calculateNeeds()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-sky-600">
+                                <option value="male" id="opt-male">Homme</option>
+                                <option value="female" id="opt-female">Femme</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label id="lbl-age" class="block text-[11px] font-bold text-slate-600 mb-1">Âge (ans)</label>
+                            <input type="number" id="inp-age" value="32" min="14" max="100" oninput="calculateNeeds()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-sky-600">
+                        </div>
+                        <div>
+                            <label id="lbl-weight" class="block text-[11px] font-bold text-slate-600 mb-1">Poids (kg)</label>
+                            <input type="number" id="inp-weight" value="76" min="35" max="250" oninput="calculateNeeds()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-sky-600">
+                        </div>
+                        <div>
+                            <label id="lbl-height" class="block text-[11px] font-bold text-slate-600 mb-1">Taille (cm)</label>
+                            <input type="number" id="inp-height" value="175" min="120" max="230" oninput="calculateNeeds()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-sky-600">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label id="lbl-activity" class="block text-[11px] font-bold text-slate-600 mb-1">Activité physique</label>
+                            <select id="inp-activity" onchange="calculateNeeds()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-sky-600">
+                                <option value="1.2" id="opt-act-1">Sédentaire (bureau)</option>
+                                <option value="1.375" id="opt-act-2" selected>Légère (1-3 séances/sem)</option>
+                                <option value="1.55" id="opt-act-3">Modérée (3-5 séances/sem)</option>
+                                <option value="1.725" id="opt-act-4">Intense (sport quotidien)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label id="lbl-goal" class="block text-[11px] font-bold text-slate-600 mb-1">Objectif / Régime</label>
+                            <select id="inp-goal" onchange="calculateNeeds()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-sky-600">
+                                <option value="lose" id="opt-goal-lose">Perte de poids (-450 kcal)</option>
+                                <option value="maintain" id="opt-goal-maint" selected>Équilibre & Maintien</option>
+                                <option value="gain" id="opt-goal-gain">Prise de masse (+350 kcal)</option>
+                                <option value="diabetic" id="opt-goal-diab">Contrôle Glycémie (IG Bas)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Carte Résultat Énergétique (Bleu Océan & Orange) -->
+                <div class="lg:col-span-5 bg-gradient-to-br from-sky-900 via-sky-800 to-cyan-800 text-white rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col justify-between space-y-5">
+                    <div>
+                        <span id="res-target-badge" class="inline-block px-3 py-1 rounded-full bg-orange-500/20 border border-orange-400/40 text-orange-300 text-[11px] font-extrabold uppercase tracking-wider">Seuil Énergétique Cible</span>
+                        <div class="mt-3 flex items-baseline gap-2">
+                            <span id="res-kcal" class="text-4xl sm:text-5xl font-black tracking-tight">2150</span>
+                            <span class="text-base font-bold text-orange-400">kcal / jour</span>
+                        </div>
+                        <p id="res-bmi-text" class="text-xs text-sky-200 mt-1">IMC : 24.8 — Poids santé équilibré</p>
+                    </div>
+
+                    <!-- Répartition Macros -->
+                    <div class="grid grid-cols-3 gap-2.5 bg-white/10 p-3.5 rounded-2xl border border-white/15 text-center">
+                        <div>
+                            <p id="lbl-prot" class="text-[11px] text-sky-200 font-semibold">Protéines</p>
+                            <p id="res-prot" class="text-base sm:text-lg font-black text-white mt-0.5">135 g</p>
+                        </div>
+                        <div class="border-x border-white/15">
+                            <p id="lbl-carb" class="text-[11px] text-sky-200 font-semibold">Glucides</p>
+                            <p id="res-carb" class="text-base sm:text-lg font-black text-orange-300 mt-0.5">242 g</p>
+                        </div>
+                        <div>
+                            <p id="lbl-fat" class="text-[11px] text-sky-200 font-semibold">Lipides</p>
+                            <p id="res-fat" class="text-base sm:text-lg font-black text-emerald-300 mt-0.5">72 g</p>
+                        </div>
+                    </div>
+
+                    <button onclick="switchTab('kitchen')" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black text-sm shadow-lg shadow-orange-950/30 flex items-center justify-center gap-2 transition-all active:scale-[0.99]">
+                        <span id="btn-go-kitchen">Étape 2 : Choisir mes aliments en cuisine</span>
+                        <i class="ph-bold ph-arrow-right text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ONGLET 2 : MA CUISINE ==================== -->
+        <section id="tab-kitchen" class="tab-section hidden space-y-5">
+            <!-- Bandeau de liaison Besoins <-> Cuisine -->
+            <div class="bg-sky-900 text-white rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs shadow-sm">
+                <div class="flex items-center gap-2">
+                    <i class="ph-fill ph-target text-orange-400 text-lg"></i>
+                    <span id="kitchen-link-info" class="font-bold">Objectif actif : 2150 kcal/jour — Sélectionnez les aliments disponibles chez vous :</span>
+                </div>
+                <span id="kitchen-goal-pill" class="px-2.5 py-1 rounded-lg bg-white/15 text-orange-300 font-extrabold text-[11px]">Équilibre</span>
+                    <input type="file" id="camera-input" accept="image/*" capture="environment" multiple class="hidden" onchange="handleKitchenPhoto(event)">
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="document.getElementById('camera-input').click()" class="py-3 px-3 rounded-2xl bg-sky-900 hover:bg-sky-800 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition-all">
+                            <i class="ph-bold ph-camera text-orange-400 text-base"></i>
+                            <span id="btn-take-photo">Photo collective</span>
+                        </button>
+                        <button onclick="simulateAiPhotoDetection()" class="py-3 px-3 rounded-2xl bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all">
+                            <i class="ph-bold ph-sparkle text-base"></i>
+                            <span id="btn-demo-scan">Analyser groupe</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Colonne Panier Réel & Panier Recommandé -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between space-y-4">
+                    <div class="space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                            <div>
+                                <h2 id="ing-list-title" class="text-base font-black text-sky-950">Aliments Disponibles en Cuisine</h2>
+                                <p id="ing-list-sub" class="text-xs text-slate-500">Séparez plusieurs aliments par un point « . »</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="generateRecommendedBasket()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition-all">
+                                    <i class="ph-bold ph-scales"></i>
+                                    <span id="btn-rec-lbl">Panier recommandé</span>
+                                </button>
+                                <button onclick="clearAllIngredients()" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 text-xs font-bold transition-all" title="Tout effacer">
+                                    <i class="ph-bold ph-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Écran dynamique en temps réel : État d'atteinte de l'objectif -->
+                        <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-sky-950 to-slate-900 text-white p-4 border border-sky-800/80 shadow-inner space-y-2.5">
+                            <div class="flex items-center justify-between gap-2 text-xs">
+                                <span class="font-extrabold flex items-center gap-1.5 text-sky-200">
+                                    <i class="ph-fill ph-gauge text-orange-400 text-base"></i>
+                                    <span id="gauge-title">Équilibre & Atteinte de l'objectif</span>
+                                </span>
+                                <div class="flex items-center gap-2">
+                                    <span id="gauge-kcal-lbl" class="text-[11px] font-bold text-sky-300">0 / 2150 kcal</span>
+                                    <span id="gauge-pct-badge" class="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[11px] font-black">0%</span>
+                                </div>
+                            </div>
+                            <!-- Barre de progression animée -->
+                            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700/70">
+                                <div id="gauge-progress-bar" class="h-full rounded-full bg-gradient-to-r from-orange-500 via-amber-400 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                            <!-- Indicateurs dynamiques des 4 familles nutritionnelles -->
+                            <div class="grid grid-cols-4 gap-1.5 pt-0.5 text-[10px] font-extrabold text-center">
+                                <div id="fam-prot" class="px-1.5 py-1 rounded-lg bg-white/5 text-slate-400 border border-white/10 transition-all">Protéines</div>
+                                <div id="fam-carb" class="px-1.5 py-1 rounded-lg bg-white/5 text-slate-400 border border-white/10 transition-all">Féculents</div>
+                                <div id="fam-veg" class="px-1.5 py-1 rounded-lg bg-white/5 text-slate-400 border border-white/10 transition-all">Légumes</div>
+                                <div id="fam-fat" class="px-1.5 py-1 rounded-lg bg-white/5 text-slate-400 border border-white/10 transition-all">Bons lipides</div>
+                            </div>
+                        </div>
+
+                        <!-- Ajout manuel d'un ou plusieurs aliments séparés par un point "." -->
+                        <form onsubmit="addManualIngredient(event)" class="flex gap-2">
+                            <input type="text" id="manual-ing-input" placeholder="Ex: Œufs. Poulet. Riz. Tomates. Huile d'olive" class="flex-1 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold focus:outline-none focus:border-sky-600">
+                            <button type="submit" class="px-4 py-2.5 rounded-2xl bg-sky-900 hover:bg-sky-800 text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0">
+                                <i class="ph-bold ph-plus"></i> <span id="btn-add-ing-lbl">Ajouter</span>
+                            </button>
+                        </form>
+
+                        <!-- Encadré explicatif du Panier Recommandé (varié, sélectionnable & non obligatoire) -->
+                        <div id="rec-basket-banner" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-xs text-emerald-950 space-y-3">
+                            <div class="flex items-start gap-2.5">
+                                <i class="ph-fill ph-scales text-emerald-600 text-lg shrink-0 mt-0.5"></i>
+                                <div class="space-y-0.5 flex-1">
+                                    <p id="rec-basket-title" class="font-extrabold text-emerald-900">Suggestions variées d’équilibre (Sélectionnez au choix)</p>
+                                    <p id="rec-basket-desc" class="text-[11px] text-emerald-800 leading-relaxed"></p>
+                                </div>
+                            </div>
+                            <div id="rec-selectable-list" class="flex flex-wrap gap-2 pt-1"></div>
+                            <p id="rec-optional-note" class="text-[11px] font-semibold text-amber-800 bg-amber-50/90 border border-amber-200 px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                                <i class="ph-fill ph-info text-amber-600 shrink-0"></i>
+                                <span id="rec-optional-lbl">Non obligatoire : vous pouvez lancer le calcul avec votre panier actuel, un rappel du manque s’affichera.</span>
+                            </p>
+                        </div>
+
+                        <!-- Liste des étiquettes d'ingrédients -->
+                        <div id="ingredients-container" class="flex flex-wrap gap-2 min-h-[76px] p-3 rounded-2xl bg-slate-50 border border-slate-200/70"></div>
+                    </div>
+
+                    <!-- Bouton Étape 3 : Composer les 3 repas -->
+                    <button onclick="generateDietPlan()" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black text-sm shadow-lg shadow-orange-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.99]">
+                        <i class="ph-bold ph-cooking-pot text-lg"></i>
+                        <span id="btn-generate-meals">Étape 3 : Composer mes 3 repas du jour</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ONGLET 3 : MES 3 REPAS DU JOUR ==================== -->
+        <section id="tab-diet" class="tab-section hidden space-y-5">
+            <!-- Bannière de résultat -->
+            <div class="bg-gradient-to-r from-sky-900 to-cyan-800 text-white rounded-3xl p-5 sm:p-6 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span id="diet-res-badge" class="text-xs font-extrabold uppercase tracking-wider text-orange-300">Menu 100% basé sur votre cuisine</span>
+                    <h2 id="diet-res-title" class="text-xl sm:text-2xl font-black mt-1">Petit-déjeuner, Repas du jour & Dîner</h2>
+                    <p id="diet-advice-text" class="text-xs text-sky-100 mt-1"></p>
+                </div>
+                <div class="flex gap-2 shrink-0">
+                    <button onclick="generateDietPlan()" class="px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 text-xs font-extrabold flex items-center gap-1.5">
+                        <i class="ph-bold ph-arrows-clockwise"></i> <span id="btn-recalc-lbl">Recalculer</span>
+                    </button>
+                    <button onclick="saveCurrentDietSnapshot()" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-md">
+                        <i class="ph-bold ph-floppy-disk"></i> <span id="btn-save-diet-lbl">Sauvegarder</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Rappel persistant en cas d'insuffisance du panier réel -->
+            <div id="diet-deficit-alert" class="hidden rounded-2xl bg-amber-50 border border-amber-300 p-4 text-xs text-amber-950 flex items-start justify-between gap-3 shadow-2xs">
+                <div class="flex items-start gap-2.5">
+                    <i class="ph-fill ph-warning-circle text-amber-600 text-xl shrink-0 mt-0.5"></i>
+                    <div>
+                        <p id="diet-deficit-title" class="font-extrabold text-amber-900">Rappel : Panier cuisine insuffisant pour vos besoins complets</p>
+                        <p id="diet-deficit-desc" class="text-[11px] text-amber-800 mt-0.5 leading-relaxed"></p>
+                    </div>
+                </div>
+                <button onclick="switchTab('kitchen'); generateRecommendedBasket();" class="shrink-0 px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-extrabold transition-colors">
+                    <span id="btn-fix-deficit-lbl">Voir suggestions</span>
+                </button>
+            </div>
+
+            <!-- Grille des 3 Repas Principaux -->
+            <div id="meals-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- ==================== ONGLET 4 : HISTORIQUE ==================== -->
+        <section id="tab-history" class="tab-section hidden space-y-4">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div>
+                        <h2 id="hist-title" class="text-lg font-black text-sky-950">Historique de mes Menus</h2>
+                        <p id="hist-sub" class="text-xs text-slate-500">Vos programmes sauvegardés sur cet appareil</p>
+                    </div>
+                    <span id="hist-count" class="px-3 py-1 rounded-full bg-sky-100 text-sky-900 text-xs font-extrabold">0</span>
+                </div>
+                <div id="history-list" class="space-y-3"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Barre de Navigation Mobile (Bottom Bar) -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-2 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+        <div class="grid grid-cols-4 gap-1">
+            <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn-m flex flex-col items-center justify-center py-1.5 rounded-xl text-orange-600 font-extrabold">
+                <i class="ph-fill ph-user-focus text-xl"></i>
+                <span id="nav-profile-m" class="text-[10px] mt-0.5">Profil</span>
+            </button>
+            <button onclick="switchTab('kitchen')" data-tab="kitchen" class="nav-btn-m flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 font-bold">
+                <i class="ph-bold ph-cooking-pot text-xl"></i>
+                <span id="nav-kitchen-m" class="text-[10px] mt-0.5">Cuisine</span>
+            </button>
+            <button onclick="switchTab('diet')" data-tab="diet" class="nav-btn-m flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 font-bold">
+                <i class="ph-bold ph-fork-knife text-xl"></i>
+                <span id="nav-diet-m" class="text-[10px] mt-0.5">3 Repas</span>
+            </button>
+            <button onclick="switchTab('history')" data-tab="history" class="nav-btn-m flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 font-bold">
+                <i class="ph-bold ph-clock-counter-clockwise text-xl"></i>
+                <span id="nav-history-m" class="text-[10px] mt-0.5">Historique</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Notification Toast -->
+    <div id="toast-box" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300">
+        <div class="bg-sky-950 text-white px-4 py-2.5 rounded-2xl shadow-xl border border-sky-700 text-xs font-bold flex items-center gap-2">
+            <i class="ph-fill ph-check-circle text-orange-400 text-base"></i>
+            <span id="toast-msg">Notification</span>
+        </div>
+    </div>
+
+    <script>
+        // État global de l'application
+        const state = {
+            lang: 'fr',
+            activeTab: 'profile',
+            profile: { kcal: 2150, prot: 135, carb: 242, fat: 72, goal: 'maintain', bmi: 24.8 },
+            ingredients: [],
+            recommendedItems: [],
+            lastPlan: null,
+            history: JSON.parse(localStorage.getItem('nutriscan_history_v2') || '[]')
+        };
+
+        // Dictionnaire complet 5 Langues (FR, AR, ZH, RU, HE)
+        const I18N = {
+            fr: {
+                dir: 'ltr',
+                sub: 'Cuisine & Nutrition Intelligente',
+                step1: 'Mes Besoins', step2: 'Ma Cuisine', step3: 'Mes 3 Repas',
+                nav_prof: 'Profil', nav_kit: 'Cuisine', nav_diet: '3 Repas', nav_hist: 'Historique',
+                prof_title: 'Calcul de vos Besoins Journaliers', prof_sub: 'Renseignez votre profil pour calibrer vos 3 repas',
+                lbl_gender: 'Sexe', opt_male: 'Homme', opt_female: 'Femme',
+                lbl_age: 'Âge (ans)', lbl_weight: 'Poids (kg)', lbl_height: 'Taille (cm)',
+                lbl_act: 'Activité physique', act1: 'Sédentaire (bureau)', act2: 'Légère (1-3 séances/sem)', act3: 'Modérée (3-5 séances/sem)', act4: 'Intense (sport quotidien)',
+                lbl_goal: 'Objectif / Régime', goal_lose: 'Perte de poids (-450 kcal)', goal_maint: 'Équilibre & Maintien', goal_gain: 'Prise de masse (+350 kcal)', goal_diab: 'Contrôle Glycémie (IG Bas)',
+                target_badge: 'Seuil Énergétique Cible', prot: 'Protéines', carb: 'Glucides', fat: 'Lipides',
+                btn_go_kit: 'Étape 2 : Choisir mes aliments en cuisine',
+                kit_link: 'Objectif actif : {kcal} kcal/jour — Sélectionnez les aliments disponibles chez vous :',
+                cam_title: 'Scanner votre Réfrigérateur', cam_sub: 'Photo directe ou depuis la galerie',
+                cam_hint: 'Photographiez vos aliments réels disponibles',
+                btn_photo: 'Prendre photo', btn_scan: 'Analyser photo',
+                ing_title: 'Aliments Disponibles en Cuisine', ing_sub: 'Séparez plusieurs aliments par un point « . »',
+                gauge_title: 'Équilibre & Atteinte de l’objectif',
+                fam_prot: 'Protéines', fam_carb: 'Féculents', fam_veg: 'Légumes', fam_fat: 'Bons lipides',
+                btn_rec: 'Panier recommandé',
+                rec_banner_t: 'Suggestions variées d’équilibre (Sélectionnez au choix)',
+                rec_added_msg: 'Cliquez sur les aliments souhaités pour les ajouter à votre cuisine ({kcal} kcal) :',
+                rec_sufficient: 'Objectif atteint ! Votre panier est complet et équilibré pour vos 3 repas.',
+                rec_optional: 'Non obligatoire : vous pouvez lancer le calcul avec votre panier actuel, un rappel du manque s’affichera.',
+                rec_pool: ['Œufs (Protéines)', 'Blanc de poulet (Protéines)', 'Lentilles (Protéines & Fibres)', 'Flocons d’avoine (Féculents)', 'Riz basmati (Féculents)', 'Patate douce (Féculents)', 'Brocoli (Légumes)', 'Tomates & Concombre (Légumes)', 'Huile d’olive (Bons lipides)', 'Yaourt nature (Calcium)', 'Amandes (Oméga & Énergie)'],
+                deficit_title: 'Rappel : Panier cuisine insuffisant pour vos besoins complets',
+                deficit_desc: 'Votre menu a été calculé uniquement avec vos {count} aliment(s) disponibles (déficit estimé : -{kcal} kcal / variété limitée). Vous pouvez compléter avec le Panier recommandé.',
+                btn_fix_deficit: 'Voir suggestions',
+                ing_placeholder: 'Ex: Œufs. Poulet. Riz. Tomates (séparés par un point .)', btn_add: 'Ajouter',
+                ing_empty: 'Aucun ingrédient listé. Prenez une photo collective ou écrivez vos aliments séparés par un point « . ».',
+                btn_gen_meals: 'Étape 3 : Composer mes 3 repas du jour',
+                diet_badge: 'Menu 100% basé sur votre cuisine',
+                diet_title: 'Petit-déjeuner, Repas du jour & Dîner',
+                btn_recalc: 'Recalculer', btn_save: 'Sauvegarder',
+                meal_1: 'Petit-déjeuner (25%)', meal_2: 'Repas du jour / Déjeuner (45%)', meal_3: 'Dîner léger (30%)',
+                prep_lbl: 'Préparation avec vos ingrédients :',
+                hist_title: 'Historique de mes Menus', hist_sub: 'Vos programmes sauvegardés sur cet appareil',
+                hist_empty: 'Aucun menu sauvegardé pour le moment.',
+                toast_empty_ing: 'Ajoutez d’abord au moins 1 aliment disponible dans votre cuisine !',
+                toast_batch_added: '{n} aliment(s) ajouté(s) à votre cuisine !',
+                toast_saved: 'Menu des 3 repas sauvegardé dans l’historique !',
+                toast_scanned: 'Analyse photo collective terminée : aliments ajoutés !',
+                detected_sample: ['Œufs', 'Tomates', 'Blanc de poulet', 'Riz basmati', 'Courgettes']
+            },
+            ar: {
+                dir: 'rtl',
+                sub: 'المطبخ والتغذية الذكية',
+                step1: 'احتياجاتي', step2: 'مطبخي', step3: 'وجباتي الـ 3',
+                nav_prof: 'الملف', nav_kit: 'المطبخ', nav_diet: '3 وجبات', nav_hist: 'السجل',
+                prof_title: 'حساب احتياجاتك اليومية', prof_sub: 'أدخل بياناتك لضبط وجباتك الثلاث بدقة',
+                lbl_gender: 'الجنس', opt_male: 'ذكر', opt_female: 'أنثى',
+                lbl_age: 'العمر (سنة)', lbl_weight: 'الوزن (كغ)', lbl_height: 'الطول (سم)',
+                lbl_act: 'النشاط البدني', act1: 'خامل (عمل مكتبي)', act2: 'خفيف (1-3 مرات/أسبوع)', act3: 'متوسط (3-5 مرات/أسبوع)', act4: 'مكثف (رياضة يومية)',
+                lbl_goal: 'الهدف / النظام', goal_lose: 'إنقاص الوزن (-450 سعرة)', goal_maint: 'توازن وثبات الوزن', goal_gain: 'زيادة الكتلة (+350 سعرة)', goal_diab: 'تنظيم السكر (مؤشر جلايسيمي منخفض)',
+                target_badge: 'الهدف اليومي للطاقة', prot: 'بروتين', carb: 'كربوهيدرات', fat: 'دهون',
+                btn_go_kit: 'الخطوة 2: اختيار المكونات المتوفرة في مطبخي',
+                kit_link: 'الهدف النشط: {kcal} سعرة/يوم — اختر الأطعمة المتوفرة لديك فعلياً:',
+                cam_title: 'تصوير الثلاجة والمطبخ', cam_sub: 'صورة جماعية أو من المعرض',
+                cam_hint: 'التقط صورة جماعية للمكونات المتوفرة لديك حالياً',
+                btn_photo: 'التقاط صورة', btn_scan: 'تحليل جماعي',
+                ing_title: 'المكونات المتوفرة في المطبخ', ing_sub: 'افصل بين المكونات بنقطة « . » لإضافتها دفعة واحدة',
+                gauge_title: 'مؤشر التوازن وتحقيق الهدف',
+                fam_prot: 'بروتينات', fam_carb: 'نشويات', fam_veg: 'خضروات', fam_fat: 'دهون صحية',
+                btn_rec: 'السلة الموصى بها',
+                rec_banner_t: 'اقتراحات متنوعة للتوازن (اختر ما يناسبك)',
+                rec_added_msg: 'اضغط على الأطعمة التي ترغب في إضافتها لمطبخك ({kcal} سعرة):',
+                rec_sufficient: 'تم تحقيق الهدف! سلتك متوازنة وكافية لوجباتك الثلاث.',
+                rec_optional: 'غير إلزامي: يمكنك إتمام الحساب بسلتك الحالية، وسيظهر لك تذكير بالنقص الغذائي.',
+                rec_pool: ['بيض (بروتين)', 'صدر دجاج (بروتين)', 'عدس (بروتين وألياف)', 'شوفان (نشويات)', 'أرز بسمتي (نشويات)', 'بطاطا حلوة (نشويات)', 'بروكلي (خضروات)', 'طماطم وخيار (خضروات)', 'زيت زيتون (دهون صحية)', 'زبادي طبيعي (كالسيوم)', 'لوز (طاقة وأوميغا)'],
+                deficit_title: 'تذكير: سلة المطبخ غير كافية لتغطية كامل احتياجاتك',
+                deficit_desc: 'تم حساب وجباتك فقط من {count} مكون(ات) متوفرة لديك (نقص مقدر بـ -{kcal} سعرة / تنوع محدود). يمكنك الإكمال من السلة الموصى بها.',
+                btn_fix_deficit: 'عرض الاقتراحات',
+                ing_placeholder: 'مثال: بيض. دجاج. أرز. طماطم (افصل بنقطة .)', btn_add: 'إضافة',
+                ing_empty: 'لا توجد مكونات مدرجة. التقط صورة جماعية أو اكتب مكوناتك مفصولة بنقطة « . ».',
+                btn_gen_meals: 'الخطوة 3: تكوين وجباتي الـ 3 لليوم',
+                diet_badge: 'قائمة طعام 100% من مطبخك',
+                diet_title: 'الفطور، وجبة اليوم (الغداء) والعشاء',
+                btn_recalc: 'إعادة الحساب', btn_save: 'حفظ القائمة',
+                meal_1: 'وجبة الفطور (25%)', meal_2: 'وجبة اليوم / الغداء (45%)', meal_3: 'عشاء خفيف (30%)',
+                prep_lbl: 'طريقة التحضير بمكوناتك:',
+                hist_title: 'سجل قوائم الطعام', hist_sub: 'برامجك المحفوظة على هذا الجهاز',
+                hist_empty: 'لا توجد قوائم محفوظة حالياً.',
+                toast_empty_ing: 'يرجى إضافة مكون واحد على الأقل من مطبخك أولاً!',
+                toast_batch_added: 'تمت إضافة {n} مكون(ات) إلى مطبخك!',
+                toast_saved: 'تم حفظ برنامج الوجبات الثلاث في السجل!',
+                toast_scanned: 'اكتمل تحليل الصورة الجماعية: تمت إضافة المكونات!',
+                detected_sample: ['بيض', 'طماطم', 'صدر دجاج', 'أرز بسمتي', 'كوسة']
+            },
+            zh: {
+                dir: 'ltr',
+                sub: '智能厨房与营养规划',
+                step1: '每日需求', step2: '我的厨房', step3: '一日三餐',
+                nav_prof: '档案', nav_kit: '厨房', nav_diet: '三餐', nav_hist: '历史',
+                prof_title: '计算每日营养需求', prof_sub: '填写身体参数以精准定制一日三餐',
+                lbl_gender: '性别', opt_male: '男', opt_female: '女',
+                lbl_age: '年龄', lbl_weight: '体重 (kg)', lbl_height: '身高 (cm)',
+                lbl_act: '活动强度', act1: '久坐办公', act2: '轻度运动 (每周1-3次)', act3: '中度运动 (每周3-5次)', act4: '高强度运动 (每日)',
+                lbl_goal: '饮食目标', goal_lose: '减脂塑形 (-450 kcal)', goal_maint: '均衡维持', goal_gain: '增肌增重 (+350 kcal)', goal_diab: '控糖低GI饮食',
+                target_badge: '每日目标热量', prot: '蛋白质', carb: '碳水化合物', fat: '脂肪',
+                btn_go_kit: '第2步：选择厨房现有食材',
+                kit_link: '当前目标：{kcal} kcal/天 — 请选择您厨房里实际有的食材：',
+                cam_title: '扫描冰箱与厨房', cam_sub: '支持合影批量识别或相册多选',
+                cam_hint: '拍摄您厨房里所有现有食材的合影',
+                btn_photo: '批量拍照', btn_scan: '合影识别',
+                ing_title: '厨房现有食材清单', ing_sub: '用句点 « . » 分隔可一次性批量添加多种食材',
+                gauge_title: '营养均衡与目标达成度',
+                fam_prot: '蛋白质', fam_carb: '主食碳水', fam_veg: '新鲜蔬菜', fam_fat: '健康脂肪',
+                btn_rec: '推荐平衡菜篮',
+                rec_banner_t: '多样化营养平衡建议（可自由勾选）',
+                rec_added_msg: '点击选择您想加入厨房的补充食材（目标 {kcal} kcal）：',
+                rec_sufficient: '目标已达成！您当前的食材已足够多样且营养均衡。',
+                rec_optional: '非强制选项：您可以直接用现有食材完成计算，系统会持续提示营养缺口。',
+                rec_pool: ['鸡蛋（优质蛋白）', '鸡胸肉（优质蛋白）', '扁豆（蛋白与纤维）', '燕麦片（慢碳主食）', '印度香米（主食能量）', '红薯（膳食纤维）', '西兰花（绿叶蔬菜）', '番茄与黄瓜（维生素）', '橄榄油（健康脂肪）', '原味酸奶（钙质）', '巴旦木（坚果能量）'],
+                deficit_title: '营养缺口提醒：当前厨房食材不足以满足全天需求',
+                deficit_desc: '当前食谱仅基于您现有的 {count} 种食材计算（预计热量缺口约 -{kcal} kcal 且食材单一）。您可随时通过推荐菜篮补充。',
+                btn_fix_deficit: '查看建议',
+                ing_placeholder: '例：鸡蛋. 鸡胸肉. 米饭. 番茄（用点 . 分隔）', btn_add: '添加',
+                ing_empty: '暂无食材列表。请拍摄食材合影或用句点 « . » 批量输入现有食材。',
+                btn_gen_meals: '第3步：生成今日三餐食谱',
+                diet_badge: '100% 基于您厨房食材定制',
+                diet_title: '早餐、午餐（主餐）与晚餐',
+                btn_recalc: '重新生成', btn_save: '保存食谱',
+                meal_1: '营养早餐 (25%)', meal_2: '今日主餐 / 午餐 (45%)', meal_3: '轻食晚餐 (30%)',
+                prep_lbl: '现有食材烹饪建议：',
+                hist_title: '食谱历史记录', hist_sub: '保存在本设备上的饮食方案',
+                hist_empty: '暂无保存的食谱记录。',
+                toast_empty_ing: '请先添加至少 1 种厨房现有食材！',
+                toast_batch_added: '已成功批量添加 {n} 种食材！',
+                toast_saved: '今日三餐食谱已保存至历史记录！',
+                toast_scanned: '合影识别完成：已批量添加食材！',
+                detected_sample: ['鸡蛋', '番茄', '鸡胸肉', '印度香米', '西葫芦']
+            },
+            ru: {
+                dir: 'ltr',
+                sub: 'Умная кухня и питание',
+                step1: 'Мои нормы', step2: 'Моя кухня', step3: '3 приёма пищи',
+                nav_prof: 'Профиль', nav_kit: 'Кухня', nav_diet: '3 блюда', nav_hist: 'История',
+                prof_title: 'Расчёт дневной нормы', prof_sub: 'Укажите параметры для расчёта 3 приёмов пищи',
+                lbl_gender: 'Пол', opt_male: 'Мужской', opt_female: 'Женский',
+                lbl_age: 'Возраст', lbl_weight: 'Вес (кг)', lbl_height: 'Рост (см)',
+                lbl_act: 'Активность', act1: 'Сидячий образ жизни', act2: 'Лёгкая (1-3 раза/нед)', act3: 'Умеренная (3-5 раз/нед)', act4: 'Высокая (ежедневно)',
+                lbl_goal: 'Цель / Диета', goal_lose: 'Снижение веса (-450 ккал)', goal_maint: 'Баланс и поддержание', goal_gain: 'Набор массы (+350 ккал)', goal_diab: 'Контроль сахара (низкий ГИ)',
+                target_badge: 'Целевая калорийность', prot: 'Белки', carb: 'Углеводы', fat: 'Жиры',
+                btn_go_kit: 'Шаг 2: Выбрать продукты на кухне',
+                kit_link: 'Активная цель: {kcal} ккал/день — выберите продукты, которые есть дома:',
+                cam_title: 'Сканер холодильника', cam_sub: 'Групповое фото или выбор из галереи',
+                cam_hint: 'Сделайте общее фото всех доступных продуктов',
+                btn_photo: 'Общее фото', btn_scan: 'Анализ группы',
+                ing_title: 'Продукты в наличии на кухне', ing_sub: 'Разделяйте продукты точкой « . » для группового ввода',
+                gauge_title: 'Баланс и достижение цели',
+                fam_prot: 'Белки', fam_carb: 'Гарниры', fam_veg: 'Овощи', fam_fat: 'Полезные жиры',
+                btn_rec: 'Рекомендуемая корзина',
+                rec_banner_t: 'Разнообразные продукты для баланса (выбор по желанию)',
+                rec_added_msg: 'Нажмите на нужные продукты, чтобы добавить их на кухню ({kcal} ккал):',
+                rec_sufficient: 'Цель достигнута! Ваша корзина сбалансирована для 3 приёмов пищи.',
+                rec_optional: 'Необязательно: вы можете завершить расчёт с текущими продуктами, система напомнит о дефиците.',
+                rec_pool: ['Яйца (Белки)', 'Куриная грудка (Белки)', 'Чечевица (Белок и клетчатка)', 'Овсянка (Сложные углеводы)', 'Рис басмати (Углеводы)', 'Батат (Углеводы)', 'Брокколи (Овощи)', 'Томаты и огурцы (Овощи)', 'Оливковое масло (Полезные жиры)', 'Натуральный йогурт (Кальций)', 'Миндаль (Энергия)'],
+                deficit_title: 'Напоминание: продуктов на кухне недостаточно для полной нормы',
+                deficit_desc: 'Меню рассчитано только из {count} доступных продуктов (оценочный дефицит: -{kcal} ккал / малое разнообразие). Вы можете дополнить корзину.',
+                btn_fix_deficit: 'Рекомендации',
+                ing_placeholder: 'Напр.: Яйца. Курица. Рис. Томаты (через точку .)', btn_add: 'Добавить',
+                ing_empty: 'Список пуст. Сделайте общее фото или введите продукты через точку « . ».',
+                btn_gen_meals: 'Шаг 3: Составить меню из 3 блюд',
+                diet_badge: 'Меню 100% из ваших продуктов',
+                diet_title: 'Завтрак, Обед (блюдо дня) и Ужин',
+                btn_recalc: 'Пересчитать', btn_save: 'Сохранить',
+                meal_1: 'Завтрак (25%)', meal_2: 'Обед / Блюдо дня (45%)', meal_3: 'Лёгкий ужин (30%)',
+                prep_lbl: 'Приготовление из ваших продуктов:',
+                hist_title: 'История моих меню', hist_sub: 'Сохранённые рационы на этом устройстве',
+                hist_empty: 'Сохранённых меню пока нет.',
+                toast_empty_ing: 'Сначала добавьте хотя бы 1 продукт с вашей кухни!',
+                toast_batch_added: 'Добавлено продуктов: {n}!',
+                toast_saved: 'Меню из 3 блюд сохранено в историю!',
+                toast_scanned: 'Групповое фото распознано: продукты добавлены!',
+                detected_sample: ['Яйца', 'Томаты', 'Куриная грудка', 'Рис басмати', 'Кабачки']
+            },
+            he: {
+                dir: 'rtl',
+                sub: 'מטבח ותזונה חכמה',
+                step1: 'הצרכים שלי', step2: 'המטבח שלי', step3: '3 ארוחות',
+                nav_prof: 'פרופיל', nav_kit: 'מטבח', nav_diet: '3 ארוחות', nav_hist: 'היסטוריה',
+                prof_title: 'חישוב הצרכים היומיים שלך', prof_sub: 'הזן נתונים להתאמת 3 הארוחות שלך',
+                lbl_gender: 'מין', opt_male: 'זכר', opt_female: 'נקבה',
+                lbl_age: 'גיל', lbl_weight: 'משקל (ק"ג)', lbl_height: 'גובה (ס"מ)',
+                lbl_act: 'פעילות גופנית', act1: 'יושבני (משרד)', act2: 'קלה (1-3 פעמים בשבוע)', act3: 'בינונית (3-5 פעמים בשבוע)', act4: 'אינטנסיבית (יומיומית)',
+                lbl_goal: 'מטרה / דיאטה', goal_lose: 'ירידה במשקל (-450 קלוריות)', goal_maint: 'איזון ושמירה', goal_gain: 'עלייה במסה (+350 קלוריות)', goal_diab: 'איזון סוכר (אינדקס גליקמי נמוך)',
+                target_badge: 'יעד קלורי יומי', prot: 'חלבון', carb: 'פחמימות', fat: 'שומנים',
+                btn_go_kit: 'שלב 2: בחירת מצרכים במטבח',
+                kit_link: 'יעד פעיל: {kcal} קלוריות/יום — בחר את המצרכים הזמינים אצלך:',
+                cam_title: 'סריקת המקרר והמטבח', cam_sub: 'צילום קבוצתי או מהגלריה',
+                cam_hint: 'צלם תמונה קבוצתית של המצרכים הזמינים אצלך',
+                btn_photo: 'צילום קבוצתי', btn_scan: 'נתח קבוצה',
+                ing_title: 'מצרכים זמינים במטבח', ing_sub: 'הפרד מצרכים בנקודה « . » להוספה בבת אחת',
+                gauge_title: 'איזון והשגת היעד בזמן אמת',
+                fam_prot: 'חלבונים', fam_carb: 'פחמימות', fam_veg: 'ירקות', fam_fat: 'שומן בריא',
+                btn_rec: 'סל מומלץ',
+                rec_banner_t: 'הצעות מגוונות לאיזון (ניתן לבחירה חופשית)',
+                rec_added_msg: 'לחץ על המצרכים הרצויים כדי להוסיף אותם למטבח שלך ({kcal} קלוריות):',
+                rec_sufficient: 'היעד הושג! הסל שלך מאוזן ומלא עבור 3 הארוחות.',
+                rec_optional: 'לא חובה: ניתן להשלים את החישוב עם הסל הנוכחי, ותוצג תזכורת על החוסר התזונתי.',
+                rec_pool: ['ביצים (חלבון)', 'חזה עוף (חלבון)', 'עדשים (חלבון וסיבים)', 'שיבולת שועל (פחמימות)', 'אורז בסמטי (פחמימות)', 'בטטה (פחמימות)', 'ברוקולי (ירקות)', 'עגבניות ומלפפון (ירקות)', 'שמן זית (שומן בריא)', 'יוגורט טבעי (סידן)', 'שקדים (אנרגיה)'],
+                deficit_title: 'תזכורת: סל המטבח אינו מספיק לכיסוי מלוא הצרכים שלך',
+                deficit_desc: 'התפריט חושב אך ורק מ-{count} מצרכים זמינים (חוסר משוער: -{kcal} קלוריות / גיוון מוגבל). ניתן להשלים מהסל המומלץ.',
+                btn_fix_deficit: 'הצג הצעות',
+                ing_placeholder: 'לדוגמה: ביצים. עוף. אורז. עגבניות (מופרד בנקודה .)', btn_add: 'הוסף',
+                ing_empty: 'אין מצרכים ברשימה. צלם תמונה קבוצתית או כתוב מצרכים מופרדים בנקודה « . ».',
+                btn_gen_meals: 'שלב 3: הרכבת 3 ארוחות היום',
+                diet_badge: 'תפריט 100% מהמטבח שלך',
+                diet_title: 'ארוחת בוקר, ארוחת היום (צהריים) וערב',
+                btn_recalc: 'חשב מחדש', btn_save: 'שמור תפריט',
+                meal_1: 'ארוחת בוקר (25%)', meal_2: 'ארוחת היום / צהריים (45%)', meal_3: 'ארוחת ערב קלה (30%)',
+                prep_lbl: 'הכנה עם המצרכים שלך:',
+                hist_title: 'היסטוריית תפריטים', hist_sub: 'התוכניות השמורות במכשיר זה',
+                hist_empty: 'אין תפריטים שמורים עדיין.',
+                toast_empty_ing: 'הוסף תחילה לפחות מצרך אחד מהמטבח שלך!',
+                toast_batch_added: 'נוספו {n} מצרכים למטבח שלך!',
+                toast_saved: 'תפריט 3 הארוחות נשמר בהיסטוריה!',
+                toast_scanned: 'ניתוח התמונה הקבוצתית הושלם: המצרכים נוספו!',
+                detected_sample: ['ביצים', 'עגבניות', 'חזה עוף', 'אורז בסמטי', 'קישואים']
+            }
+        };
+
+        function t(key) {
+            return (I18N[state.lang] && I18N[state.lang][key]) || I18N.fr[key] || key;
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-msg').textContent = msg;
+            box.classList.remove('opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => box.classList.add('opacity-0'), 3000);
+        }
+
+        // Changement de langue et mise à jour de l'interface (LTR / RTL)
+        window.setLanguage = function(lang) {
+            state.lang = lang;
+            const cfg = I18N[lang] || I18N.fr;
+            document.documentElement.lang = lang;
+            document.documentElement.dir = cfg.dir;
+
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                const active = btn.dataset.lang === lang;
+                btn.className = active
+                    ? 'lang-btn px-2 py-1 rounded-lg text-xs font-extrabold transition-all bg-orange-500 text-white shadow-xs'
+                    : 'lang-btn px-2 py-1 rounded-lg text-xs font-extrabold transition-all text-sky-200 hover:text-white';
+            });
+
+            const textMap = {
+                'header-subtitle': 'sub',
+                'step1-lbl': 'step1', 'step2-lbl': 'step2', 'step3-lbl': 'step3',
+                'nav-profile-m': 'nav_prof', 'nav-kitchen-m': 'nav_kit', 'nav-diet-m': 'nav_diet', 'nav-history-m': 'nav_hist',
+                'prof-title': 'prof_title', 'prof-sub': 'prof_sub',
+                'lbl-gender': 'lbl_gender', 'opt-male': 'opt_male', 'opt-female': 'opt_female',
+                'lbl-age': 'lbl_age', 'lbl-weight': 'lbl_weight', 'lbl-height': 'lbl_height',
+                'lbl-activity': 'lbl_act', 'opt-act-1': 'act1', 'opt-act-2': 'act2', 'opt-act-3': 'act3', 'opt-act-4': 'act4',
+                'lbl-goal': 'lbl_goal', 'opt-goal-lose': 'goal_lose', 'opt-goal-maint': 'goal_maint', 'opt-goal-gain': 'goal_gain', 'opt-goal-diab': 'goal_diab',
+                'res-target-badge': 'target_badge', 'lbl-prot': 'prot', 'lbl-carb': 'carb', 'lbl-fat': 'fat',
+                'btn-go-kitchen': 'btn_go_kit',
+                'cam-title': 'cam_title', 'cam-sub': 'cam_sub', 'cam-hint': 'cam_hint',
+                'btn-take-photo': 'btn_photo', 'btn-demo-scan': 'btn_scan',
+                'ing-list-title': 'ing_title', 'ing-list-sub': 'ing_sub',
+                'gauge-title': 'gauge_title',
+                'fam-prot': 'fam_prot', 'fam-carb': 'fam_carb', 'fam-veg': 'fam_veg', 'fam-fat': 'fam_fat',
+                'btn-rec-lbl': 'btn_rec', 'rec-basket-title': 'rec_banner_t', 'rec-optional-lbl': 'rec_optional',
+                'diet-deficit-title': 'deficit_title', 'btn-fix-deficit-lbl': 'btn_fix_deficit',
+                'btn-add-ing-lbl': 'btn_add', 'btn-generate-meals': 'btn_gen_meals',
+                'diet-res-badge': 'diet_badge', 'diet-res-title': 'diet_title',
+                'btn-recalc-lbl': 'btn_recalc', 'btn-save-diet-lbl': 'btn_save',
+                'hist-title': 'hist_title', 'hist-sub': 'hist_sub'
+            };
+
+            Object.entries(textMap).forEach(([id, key]) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = t(key);
+            });
+
+            document.getElementById('nav-profile-d').textContent = `1. ${t('step1')}`;
+            document.getElementById('nav-kitchen-d').textContent = `2. ${t('step2')}`;
+            document.getElementById('nav-diet-d').textContent = `3. ${t('step3')}`;
+            document.getElementById('nav-history-d').textContent = `4. ${t('nav_hist')}`;
+            document.getElementById('manual-ing-input').placeholder = t('ing_placeholder');
+
+            calculateNeeds();
+            renderIngredients();
+            if (!document.getElementById('rec-basket-banner').classList.contains('hidden')) {
+                generateRecommendedBasket();
+            }
+            if (state.lastPlan) generateDietPlan(true);
+            renderHistory();
+        };
+
+        // Navigation entre onglets
+        window.switchTab = function(tabName) {
+            state.activeTab = tabName;
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.dataset.tab === tabName;
+                btn.className = active
+                    ? 'nav-btn py-2.5 px-4 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 bg-sky-900 text-white shadow-sm transition-all'
+                    : 'nav-btn py-2.5 px-4 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100 transition-all';
+            });
+
+            document.querySelectorAll('.nav-btn-m').forEach(btn => {
+                const active = btn.dataset.tab === tabName;
+                btn.className = active
+                    ? 'nav-btn-m flex flex-col items-center justify-center py-1.5 rounded-xl text-orange-600 font-extrabold'
+                    : 'nav-btn-m flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 font-bold';
+            });
+
+            ['profile', 'kitchen', 'diet'].forEach(step => {
+                const pill = document.getElementById(`step-pill-${step}`);
+                if (!pill) return;
+                pill.className = step === tabName
+                    ? 'flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500 text-white shrink-0 transition-all'
+                    : 'flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-sky-200 hover:bg-white/20 shrink-0 transition-all';
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // Calcul des besoins caloriques & macronutriments (Mifflin-St Jeor)
+        window.calculateNeeds = function() {
+            const gender = document.getElementById('inp-gender').value;
+            const age = Math.max(14, parseFloat(document.getElementById('inp-age').value) || 30);
+            const weight = Math.max(35, parseFloat(document.getElementById('inp-weight').value) || 75);
+            const height = Math.max(120, parseFloat(document.getElementById('inp-height').value) || 175);
+            const activity = parseFloat(document.getElementById('inp-activity').value) || 1.375;
+            const goal = document.getElementById('inp-goal').value;
+
+            let bmr = (10 * weight) + (6.25 * height) - (5 * age) + (gender === 'male' ? 5 : -161);
+            let tdee = bmr * activity;
+
+            if (goal === 'lose') tdee -= 450;
+            else if (goal === 'gain') tdee += 350;
+            else if (goal === 'diabetic') tdee -= 150;
+
+            const kcal = Math.max(1200, Math.round(tdee));
+            const prot = Math.round((kcal * (goal === 'gain' ? 0.28 : 0.25)) / 4);
+            const fat = Math.round((kcal * 0.30) / 9);
+            const carb = Math.round((kcal - (prot * 4 + fat * 9)) / 4);
+            const bmi = (weight / Math.pow(height / 100, 2)).toFixed(1);
+
+            state.profile = { kcal, prot, carb, fat, goal, bmi };
+
+            document.getElementById('res-kcal').textContent = kcal;
+            document.getElementById('res-prot').textContent = `${prot} g`;
+            document.getElementById('res-carb').textContent = `${carb} g`;
+            document.getElementById('res-fat').textContent = `${fat} g`;
+            document.getElementById('res-bmi-text').textContent = `IMC : ${bmi}`;
+
+            const goalSelect = document.getElementById('inp-goal');
+            document.getElementById('kitchen-goal-pill').textContent = goalSelect.options[goalSelect.selectedIndex].text;
+            document.getElementById('kitchen-link-info').textContent = t('kit_link').replace('{kcal}', kcal);
+            updateGoalProgressDashboard();
+        };
+
+        // Gestion de la photo collective (une ou plusieurs photos à la fois)
+        window.handleKitchenPhoto = function(event) {
+            const files = event.target.files;
+            if (!files || files.length === 0) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                const img = document.getElementById('kitchen-preview-img');
+                img.src = e.target.result;
+                img.classList.remove('hidden');
+                document.getElementById('cam-placeholder').classList.add('hidden');
+                simulateAiPhotoDetection();
+            };
+            reader.readAsDataURL(files[0]);
+        };
+
+        window.simulateAiPhotoDetection = function() {
+            const overlay = document.getElementById('scan-overlay');
+            overlay.classList.remove('hidden');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                const detected = t('detected_sample');
+                detected.forEach(item => {
+                    if (!state.ingredients.some(i => i.toLowerCase() === item.toLowerCase())) {
+                        state.ingredients.push(item);
+                    }
+                });
+                renderIngredients();
+                syncRecommendedBannerRealtime();
+                showToast(t('toast_scanned'));
+            }, 900);
+        };
+
+        // Ajout individuel ou groupé (séparé par un point "." ou retour à la ligne)
+        window.addManualIngredient = function(e) {
+            e.preventDefault();
+            const inp = document.getElementById('manual-ing-input');
+            const raw = inp.value.trim();
+            if (!raw) return;
+
+            const parts = raw.split(/[.。;\n]+/).map(s => s.trim()).filter(Boolean);
+            let addedCount = 0;
+
+            parts.forEach(val => {
+                if (!state.ingredients.some(i => i.toLowerCase() === val.toLowerCase())) {
+                    state.ingredients.push(val);
+                    state.recommendedItems = state.recommendedItems.filter(i => i.toLowerCase() !== val.toLowerCase());
+                    addedCount++;
+                }
+            });
+
+            inp.value = '';
+            renderIngredients();
+            syncRecommendedBannerRealtime();
+            if (addedCount > 1) {
+                showToast(t('toast_batch_added').replace('{n}', addedCount));
+            }
+        };
+
+        window.removeIngredient = function(idx) {
+            const removed = state.ingredients[idx];
+            state.ingredients.splice(idx, 1);
+            if (removed) {
+                state.recommendedItems = state.recommendedItems.filter(i => i.toLowerCase() !== removed.toLowerCase());
+            }
+            renderIngredients();
+            syncRecommendedBannerRealtime();
+        };
+
+        window.clearAllIngredients = function() {
+            state.ingredients = [];
+            state.recommendedItems = [];
+            document.getElementById('rec-basket-banner').classList.add('hidden');
+            renderIngredients();
+        };
+
+        // Analyse dynamique en temps réel des 4 familles et du % d'atteinte de l'objectif
+        function evaluateBasketBalance() {
+            const items = state.ingredients.map(s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+            const hasMatch = keywords => items.some(it => keywords.some(k => it.includes(k)));
+
+            const families = {
+                prot: hasMatch(['oeuf', 'poulet', 'viande', 'poisson', 'thon', 'lentille', 'pois', 'dinde', 'بيض', 'دجاج', 'عدس', 'لحم', 'سمك', '蛋', '鸡', '扁豆', '鱼', 'яйц', 'куриц', 'чечевиц', 'рыб', 'ביצ', 'עוף', 'עדש', 'דג']),
+                carb: hasMatch(['riz', 'avoine', 'pate', 'pain', 'patate', 'pomme de terre', 'semoule', 'أرز', 'شوفان', 'بطاطا', 'خبز', '米', '燕麦', '红薯', '面', 'рис', 'овсян', 'батат', 'хлеб', 'אורז', 'שיבולת', 'בטטה', 'לחם']),
+                veg: hasMatch(['tomate', 'brocoli', 'courgette', 'concombre', 'salade', 'carotte', 'legume', 'epinard', 'طماطم', 'بروكلي', 'كوسة', 'خيار', 'خضر', '番茄', '西兰花', '西葫芦', '黄瓜', 'томат', 'брокколи', 'кабач', 'огур', 'עגבנ', 'ברוקולי', 'קישוא', 'מלפפון']),
+                fat: hasMatch(['huile', 'amande', 'noix', 'avocat', 'yaourt', 'fromage', 'زيت', 'لوز', 'زبادي', '油', '巴旦木', '酸奶', 'масл', 'миндал', 'йогурт', 'שמן', 'שקד', 'יוגורט'])
+            };
+
+            const familyScore = Object.values(families).filter(Boolean).length;
+            const quantityScore = Math.min(4, state.ingredients.length);
+            const pct = Math.min(100, Math.round(((familyScore * 15) + (quantityScore * 10))));
+            const coveredKcal = Math.round((state.profile.kcal * pct) / 100);
+
+            return { families, familyScore, pct, coveredKcal };
+        }
+
+        function updateGoalProgressDashboard() {
+            const bar = document.getElementById('gauge-progress-bar');
+            if (!bar) return;
+
+            const { families, pct, coveredKcal } = evaluateBasketBalance();
+            const targetKcal = state.profile.kcal;
+
+            bar.style.width = `${pct}%`;
+            document.getElementById('gauge-kcal-lbl').textContent = `${coveredKcal} / ${targetKcal} kcal`;
+
+            const badge = document.getElementById('gauge-pct-badge');
+            badge.textContent = `${pct}%`;
+            badge.className = pct >= 85
+                ? 'px-2 py-0.5 rounded-lg bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 text-[11px] font-black transition-all'
+                : pct >= 45
+                    ? 'px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[11px] font-black transition-all'
+                    : 'px-2 py-0.5 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-400/30 text-[11px] font-black transition-all';
+
+            const map = { prot: 'fam-prot', carb: 'fam-carb', veg: 'fam-veg', fat: 'fam-fat' };
+            Object.entries(map).forEach(([key, id]) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.className = families[key]
+                    ? 'px-1.5 py-1 rounded-lg bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 transition-all'
+                    : 'px-1.5 py-1 rounded-lg bg-white/5 text-slate-400 border border-white/10 transition-all';
+            });
+        }
+
+        function renderIngredients() {
+            const container = document.getElementById('ingredients-container');
+            document.getElementById('kitchen-count-badge').textContent = state.ingredients.length;
+            updateGoalProgressDashboard();
+
+            if (state.ingredients.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 italic self-center w-full text-center py-3">${escapeHtml(t('ing_empty'))}</p>`;
+                return;
+            }
+
+            container.innerHTML = state.ingredients.map((item, idx) => {
+                const isRec = state.recommendedItems.some(r => r.toLowerCase() === item.toLowerCase());
+                const badgeClass = isRec
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
+                    : 'bg-white border-sky-200 text-sky-950';
+                const iconClass = isRec
+                    ? 'ph-fill ph-sparkle text-emerald-600'
+                    : 'ph-fill ph-check-circle text-orange-500';
+                return `
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-extrabold shadow-2xs ${badgeClass}">
+                        <i class="${iconClass}"></i>
+                        <span>${escapeHtml(item)}</span>
+                        <button type="button" onclick="removeIngredient(${idx})" class="ml-1 text-slate-400 hover:text-red-500 transition-colors">
+                            <i class="ph-bold ph-x"></i>
+                        </button>
+                    </span>`;
+            }).join('');
+        }
+
+        // Calcul du déficit nutritionnel du panier actuel
+        function getBasketDeficitInfo() {
+            const { pct, coveredKcal } = evaluateBasketBalance();
+            const missingKcal = Math.max(0, state.profile.kcal - coveredKcal);
+            return {
+                isInsufficient: pct < 85,
+                missingKcal
+            };
+        }
+
+        // Détection intelligente en temps réel : vérifie si un aliment recommandé est déjà disponible en cuisine
+        function isAlreadyInRealKitchen(cleanRecName) {
+            const realKitchenItems = state.ingredients.filter(
+                ing => !state.recommendedItems.some(r => r.toLowerCase() === ing.toLowerCase())
+            );
+            const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/s\b/g, '').trim();
+            const recNorm = norm(cleanRecName);
+            const recTokens = recNorm.split(/[\s&،,]+/).filter(w => w.length >= 3);
+
+            return realKitchenItems.some(real => {
+                const realNorm = norm(real);
+                if (!realNorm) return false;
+                if (realNorm === recNorm || recNorm.includes(realNorm) || realNorm.includes(recNorm)) return true;
+                return recTokens.some(tok => realNorm.includes(tok));
+            });
+        }
+
+        function syncRecommendedBannerRealtime() {
+            const banner = document.getElementById('rec-basket-banner');
+            if (!banner || banner.classList.contains('hidden')) return;
+            const desc = document.getElementById('rec-basket-desc');
+            const deficit = getBasketDeficitInfo();
+            renderSelectablePool();
+            desc.textContent = deficit.isInsufficient
+                ? t('rec_added_msg').replace('{kcal}', state.profile.kcal)
+                : t('rec_sufficient');
+        }
+
+        window.toggleRecommendedItem = function(cleanName) {
+            const existingIdx = state.ingredients.findIndex(i => i.toLowerCase() === cleanName.toLowerCase());
+            if (existingIdx !== -1) {
+                state.ingredients.splice(existingIdx, 1);
+                state.recommendedItems = state.recommendedItems.filter(i => i.toLowerCase() !== cleanName.toLowerCase());
+            } else {
+                state.ingredients.push(cleanName);
+                if (!state.recommendedItems.includes(cleanName)) {
+                    state.recommendedItems.push(cleanName);
+                }
+            }
+            renderIngredients();
+            syncRecommendedBannerRealtime();
+        };
+
+        function renderSelectablePool() {
+            const pool = (I18N[state.lang] && I18N[state.lang].rec_pool) || I18N.fr.rec_pool;
+            const listEl = document.getElementById('rec-selectable-list');
+            if (!listEl) return;
+
+            // Exclure en temps réel les aliments déjà présents dans la cuisine réelle (écrits ou photographiés)
+            const filteredPool = pool.filter(label => {
+                const cleanName = label.split('(')[0].split('（')[0].trim();
+                return !isAlreadyInRealKitchen(cleanName);
+            });
+
+            listEl.innerHTML = filteredPool.map(label => {
+                const cleanName = label.split('(')[0].split('（')[0].trim();
+                const isSelected = state.ingredients.some(i => i.toLowerCase() === cleanName.toLowerCase());
+                const btnStyle = isSelected
+                    ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs'
+                    : 'bg-white hover:bg-emerald-100/70 text-emerald-950 border-emerald-300';
+                const icon = isSelected
+                    ? '<i class="ph-bold ph-check-square text-amber-300"></i>'
+                    : '<i class="ph-bold ph-square text-emerald-600"></i>';
+                return `
+                    <button type="button" onclick="toggleRecommendedItem('${cleanName.replace(/'/g, "\\'")}')"
+                        class="px-3 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 transition-all active:scale-95 ${btnStyle}">
+                        ${icon}
+                        <span>${escapeHtml(label)}</span>
+                    </button>`;
+            }).join('');
+        }
+
+        window.generateRecommendedBasket = function() {
+            const banner = document.getElementById('rec-basket-banner');
+            const desc = document.getElementById('rec-basket-desc');
+            const deficit = getBasketDeficitInfo();
+
+            banner.classList.remove('hidden');
+            renderSelectablePool();
+
+            if (!deficit.isInsufficient) {
+                desc.textContent = t('rec_sufficient');
+                showToast(t('rec_sufficient'));
+                return;
+            }
+            desc.textContent = t('rec_added_msg').replace('{kcal}', state.profile.kcal);
+        };
+
+        // Génération stricte des 3 repas (Petit-déjeuner, Repas du jour, Dîner) à partir de la cuisine
+        window.generateDietPlan = function(silent = false) {
+            if (state.ingredients.length === 0) {
+                showToast(t('toast_empty_ing'));
+                switchTab('kitchen');
+                return;
+            }
+
+            const totalKcal = state.profile.kcal;
+            const k1 = Math.round(totalKcal * 0.25);
+            const k2 = Math.round(totalKcal * 0.45);
+            const k3 = totalKcal - k1 - k2;
+
+            const items = [...state.ingredients];
+            const pick = (offset, count) => {
+                const res = [];
+                for (let i = 0; i < count; i++) {
+                    res.push(items[(offset + i) % items.length]);
+                }
+                return [...new Set(res)];
+            };
+
+            const meals = [
+                { title: t('meal_1'), kcal: k1, icon: 'ph-sun-horizon', color: 'from-amber-500 to-orange-500', used: pick(0, Math.min(3, items.length)) },
+                { title: t('meal_2'), kcal: k2, icon: 'ph-sun', color: 'from-sky-800 to-cyan-700', used: pick(1, Math.min(4, items.length)) },
+                { title: t('meal_3'), kcal: k3, icon: 'ph-moon-stars', color: 'from-indigo-900 to-sky-900', used: pick(2, Math.min(3, items.length)) }
+            ];
+
+            state.lastPlan = { date: new Date().toLocaleDateString(), kcal: totalKcal, meals, ingredientsCount: items.length };
+
+            const deficit = getBasketDeficitInfo();
+            const deficitAlert = document.getElementById('diet-deficit-alert');
+            if (deficit.isInsufficient) {
+                deficitAlert.classList.remove('hidden');
+                document.getElementById('diet-deficit-desc').textContent = t('deficit_desc')
+                    .replace('{count}', state.ingredients.length)
+                    .replace('{kcal}', deficit.missingKcal);
+            } else {
+                deficitAlert.classList.add('hidden');
+            }
+
+            document.getElementById('diet-advice-text').textContent = `${totalKcal} kcal • ${items.length} aliment(s)`;
+
+            const grid = document.getElementById('meals-grid');
+            grid.innerHTML = meals.map(m => `
+                <div class="bg-white rounded-3xl overflow-hidden shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                    <div>
+                        <div class="bg-gradient-to-r ${m.color} text-white p-4 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <i class="ph-fill ${m.icon} text-xl text-amber-200"></i>
+                                <h3 class="font-black text-sm">${escapeHtml(m.title)}</h3>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-xl bg-white/20 text-xs font-black">${m.kcal} kcal</span>
+                        </div>
+                        <div class="p-4 space-y-3">
+                            <p class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">${escapeHtml(t('prep_lbl'))}</p>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${m.used.map(ing => `<span class="px-2.5 py-1 rounded-xl bg-sky-50 border border-sky-200 text-sky-950 text-xs font-bold">${escapeHtml(ing)}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="px-4 py-3 bg-slate-50 border-t border-slate-100 flex justify-between text-[11px] font-bold text-slate-600">
+                        <span>P: ${Math.round((m.kcal * 0.25) / 4)}g</span>
+                        <span>G: ${Math.round((m.kcal * 0.45) / 4)}g</span>
+                        <span>L: ${Math.round((m.kcal * 0.30) / 9)}g</span>
+                    </div>
+                </div>
+            `).join('');
+
+            if (!silent) switchTab('diet');
+        };
+
+        // Sauvegarde et affichage de l'historique
+        window.saveCurrentDietSnapshot = function() {
+            if (!state.lastPlan) return;
+            state.history.unshift({ ...state.lastPlan, id: Date.now() });
+            state.history = state.history.slice(0, 15);
+            localStorage.setItem('nutriscan_history_v2', JSON.stringify(state.history));
+            renderHistory();
+            showToast(t('toast_saved'));
+        };
+
+        function renderHistory() {
+            const list = document.getElementById('history-list');
+            document.getElementById('hist-count').textContent = state.history.length;
+            if (state.history.length === 0) {
+                list.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">${escapeHtml(t('hist_empty'))}</p>`;
+                return;
+            }
+            list.innerHTML = state.history.map(item => `
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-black text-sky-950">${escapeHtml(item.date)} — <span class="text-orange-600">${item.kcal} kcal</span></p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">${item.meals.map(m => m.used.join(', ')).join(' • ')}</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 text-[11px] font-extrabold shrink-0">3 Repas</span>
+                </div>
+            `).join('');
+        }
+
+        // Initialisation au chargement
+        window.addEventListener('DOMContentLoaded', () => {
+            setLanguage('fr');
+            renderIngredients();
+            renderHistory();
+        });
+    </script>
+</body>
+</html>

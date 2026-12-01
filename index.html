@@ -199,15 +199,72 @@
                     <span id="kitchen-link-info" class="font-bold">Objectif actif : 2150 kcal/jour — Sélectionnez les aliments disponibles chez vous :</span>
                 </div>
                 <span id="kitchen-goal-pill" class="px-2.5 py-1 rounded-lg bg-white/15 text-orange-300 font-extrabold text-[11px]">Équilibre</span>
-                    <input type="file" id="camera-input" accept="image/*" capture="environment" multiple class="hidden" onchange="handleKitchenPhoto(event)">
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <button onclick="document.getElementById('camera-input').click()" class="py-3 px-3 rounded-2xl bg-sky-900 hover:bg-sky-800 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition-all">
-                            <i class="ph-bold ph-camera text-orange-400 text-base"></i>
-                            <span id="btn-take-photo">Photo collective</span>
-                        </button>
-                        <button onclick="simulateAiPhotoDetection()" class="py-3 px-3 rounded-2xl bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all">
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Colonne Caméra / Scan Photo -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between space-y-4">
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center">
+                                <i class="ph-bold ph-camera text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 id="cam-title" class="text-sm sm:text-base font-black text-sky-950">Scanner vos Aliments</h3>
+                                <p id="cam-sub" class="text-xs text-slate-500">Photo individuelle ou collective</p>
+                            </div>
+                        </div>
+
+                        <!-- Zone d'aperçu photo / flux caméra natif haute performance -->
+                        <div class="relative rounded-2xl bg-slate-900 aspect-[4/3] overflow-hidden border-2 border-dashed border-sky-300 flex items-center justify-center">
+                            <video id="camera-live-video" autoplay playsinline muted class="hidden w-full h-full object-cover"></video>
+                            <img id="kitchen-preview-img" src="" alt="Aperçu cuisine" class="hidden w-full h-full object-cover">
+                            <div id="cam-placeholder" class="text-center p-4 space-y-2">
+                                <div class="w-12 h-12 rounded-2xl bg-sky-800/80 text-orange-400 flex items-center justify-center mx-auto">
+                                    <i class="ph-bold ph-image-square text-2xl"></i>
+                                </div>
+                                <p id="cam-hint" class="text-xs text-sky-200 font-semibold">Prenez une photo (1 aliment ou groupe)</p>
+                            </div>
+                            <!-- Barre flottante caméra live (Flash / Capture / Fermer) -->
+                            <div id="live-cam-controls" class="hidden absolute inset-x-2 bottom-2.5 flex items-center justify-between gap-2 z-20">
+                                <button type="button" id="btn-toggle-torch" onclick="toggleCameraTorch()" class="hidden px-3 py-2 rounded-xl bg-slate-950/80 hover:bg-slate-900 text-amber-300 border border-white/15 text-xs font-extrabold flex items-center gap-1 backdrop-blur-xs">
+                                    <i class="ph-fill ph-flashlight text-base"></i>
+                                </button>
+                                <button type="button" onclick="captureLiveFrame()" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs font-black shadow-lg flex items-center justify-center gap-1.5 active:scale-95 transition-transform">
+                                    <i class="ph-fill ph-camera text-base"></i>
+                                    <span id="btn-snap-live">Capturer</span>
+                                </button>
+                                <button type="button" onclick="stopLiveCamera(true)" class="px-3 py-2 rounded-xl bg-slate-950/80 hover:bg-red-950 text-white border border-white/15 text-xs font-extrabold backdrop-blur-xs">
+                                    <i class="ph-bold ph-x text-base"></i>
+                                </button>
+                            </div>
+                            <!-- Animation de balayage IA -->
+                            <div id="scan-overlay" class="hidden absolute inset-0 bg-sky-950/60 backdrop-blur-[1px] flex flex-col items-center justify-center z-30">
+                                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-orange-400 to-transparent scan-line"></div>
+                                <i class="ph-bold ph-spinner animate-spin text-3xl text-orange-400"></i>
+                                <span id="scan-status-lbl" class="text-xs font-extrabold text-white mt-2">Analyse visuelle en cours...</span>
+                            </div>
+                            <span id="photo-count-pill" class="hidden absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-sky-950/85 text-orange-300 text-[10px] font-black border border-sky-700 z-20">1 photo</span>
+                        </div>
+                    </div>
+
+                    <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden" onchange="handleKitchenPhoto(event)">
+                    <input type="file" id="gallery-input" accept="image/*" multiple class="hidden" onchange="handleKitchenPhoto(event)">
+
+                    <div class="space-y-2">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="openSmartCamera()" class="py-2.5 px-3 rounded-2xl bg-sky-900 hover:bg-sky-800 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm transition-all">
+                                <i class="ph-bold ph-camera text-orange-400 text-base"></i>
+                                <span id="btn-take-photo">Caméra</span>
+                            </button>
+                            <button type="button" onclick="stopLiveCamera(false); document.getElementById('gallery-input').click()" class="py-2.5 px-3 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all">
+                                <i class="ph-bold ph-images text-sky-700 text-base"></i>
+                                <span id="btn-gallery-photo">Galerie</span>
+                            </button>
+                        </div>
+                        <button type="button" onclick="analyzeUploadedPhotos()" class="w-full py-2.5 px-3 rounded-2xl bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all">
                             <i class="ph-bold ph-sparkle text-base"></i>
-                            <span id="btn-demo-scan">Analyser groupe</span>
+                            <span id="btn-demo-scan">Analyser la photo chargée</span>
                         </button>
                     </div>
                 </div>
@@ -384,6 +441,9 @@
             profile: { kcal: 2150, prot: 135, carb: 242, fat: 72, goal: 'maintain', bmi: 24.8 },
             ingredients: [],
             recommendedItems: [],
+            uploadedPhotos: [],
+            liveStream: null,
+            torchOn: false,
             lastPlan: null,
             history: JSON.parse(localStorage.getItem('nutriscan_history_v2') || '[]')
         };
@@ -403,9 +463,11 @@
                 target_badge: 'Seuil Énergétique Cible', prot: 'Protéines', carb: 'Glucides', fat: 'Lipides',
                 btn_go_kit: 'Étape 2 : Choisir mes aliments en cuisine',
                 kit_link: 'Objectif actif : {kcal} kcal/jour — Sélectionnez les aliments disponibles chez vous :',
-                cam_title: 'Scanner votre Réfrigérateur', cam_sub: 'Photo directe ou depuis la galerie',
-                cam_hint: 'Photographiez vos aliments réels disponibles',
-                btn_photo: 'Prendre photo', btn_scan: 'Analyser photo',
+                cam_title: 'Scanner vos Aliments', cam_sub: 'Photo individuelle ou collective',
+                cam_hint: 'Prenez une photo (1 aliment ou groupe)',
+                btn_photo: 'Caméra', btn_gallery: 'Galerie', btn_snap: 'Capturer', btn_scan: 'Analyser la photo chargée',
+                toast_no_photo: 'Aucune photo chargée ! Prenez ou choisissez d’abord une photo.',
+                toast_photo_added: '{n} aliment(s) détecté(s) et ajouté(s) depuis votre photo !',
                 ing_title: 'Aliments Disponibles en Cuisine', ing_sub: 'Séparez plusieurs aliments par un point « . »',
                 gauge_title: 'Équilibre & Atteinte de l’objectif',
                 fam_prot: 'Protéines', fam_carb: 'Féculents', fam_veg: 'Légumes', fam_fat: 'Bons lipides',
@@ -432,7 +494,30 @@
                 toast_batch_added: '{n} aliment(s) ajouté(s) à votre cuisine !',
                 toast_saved: 'Menu des 3 repas sauvegardé dans l’historique !',
                 toast_scanned: 'Analyse photo collective terminée : aliments ajoutés !',
-                detected_sample: ['Œufs', 'Tomates', 'Blanc de poulet', 'Riz basmati', 'Courgettes']
+                detected_sample: ['Œufs', 'Tomates', 'Blanc de poulet', 'Riz basmati', 'Courgettes'],
+                vision_catalog: {
+                    red: ['Tomates', 'Poivron rouge'],
+                    green: ['Courgettes', 'Concombre', 'Brocoli'],
+                    yellow: ['Œufs', 'Banane', 'Pommes de terre'],
+                    white: ['Blanc de poulet', 'Riz basmati', 'Yaourt nature'],
+                    brown: ['Pain complet', 'Lentilles']
+                },
+                vision_zones: {
+                    red_deep: 'Tomates',
+                    red_orange: 'Carottes',
+                    orange_warm: 'Poivron rouge',
+                    green_bright: 'Concombre',
+                    green_dark: 'Courgettes',
+                    green_leaf: 'Brocoli',
+                    yellow_egg: 'Œufs',
+                    yellow_fruit: 'Banane',
+                    yellow_tuber: 'Pommes de terre',
+                    white_meat: 'Blanc de poulet',
+                    white_grain: 'Riz basmati',
+                    white_dairy: 'Yaourt nature',
+                    brown_bread: 'Pain complet',
+                    brown_pulse: 'Lentilles'
+                }
             },
             ar: {
                 dir: 'rtl',
@@ -447,9 +532,11 @@
                 target_badge: 'الهدف اليومي للطاقة', prot: 'بروتين', carb: 'كربوهيدرات', fat: 'دهون',
                 btn_go_kit: 'الخطوة 2: اختيار المكونات المتوفرة في مطبخي',
                 kit_link: 'الهدف النشط: {kcal} سعرة/يوم — اختر الأطعمة المتوفرة لديك فعلياً:',
-                cam_title: 'تصوير الثلاجة والمطبخ', cam_sub: 'صورة جماعية أو من المعرض',
-                cam_hint: 'التقط صورة جماعية للمكونات المتوفرة لديك حالياً',
-                btn_photo: 'التقاط صورة', btn_scan: 'تحليل جماعي',
+                cam_title: 'تصوير الأطعمة', cam_sub: 'صورة فردية أو جماعية',
+                cam_hint: 'التقط صورة لمكون واحد أو مجموعة مكونات',
+                btn_photo: 'الكاميرا', btn_gallery: 'المعرض', btn_snap: 'التقاط', btn_scan: 'تحليل الصورة المحملة',
+                toast_no_photo: 'لا توجد صورة محملة! التقط أو اختر صورة أولاً.',
+                toast_photo_added: 'تم التعرف على {n} مكون(ات) وإضافتها من صورتك!',
                 ing_title: 'المكونات المتوفرة في المطبخ', ing_sub: 'افصل بين المكونات بنقطة « . » لإضافتها دفعة واحدة',
                 gauge_title: 'مؤشر التوازن وتحقيق الهدف',
                 fam_prot: 'بروتينات', fam_carb: 'نشويات', fam_veg: 'خضروات', fam_fat: 'دهون صحية',
@@ -476,7 +563,30 @@
                 toast_batch_added: 'تمت إضافة {n} مكون(ات) إلى مطبخك!',
                 toast_saved: 'تم حفظ برنامج الوجبات الثلاث في السجل!',
                 toast_scanned: 'اكتمل تحليل الصورة الجماعية: تمت إضافة المكونات!',
-                detected_sample: ['بيض', 'طماطم', 'صدر دجاج', 'أرز بسمتي', 'كوسة']
+                detected_sample: ['بيض', 'طماطم', 'صدر دجاج', 'أرز بسمتي', 'كوسة'],
+                vision_catalog: {
+                    red: ['طماطم', 'فلفل أحمر'],
+                    green: ['كوسة', 'خيار', 'بروكلي'],
+                    yellow: ['بيض', 'موز', 'بطاطا'],
+                    white: ['صدر دجاج', 'أرز بسمتي', 'زبادي طبيعي'],
+                    brown: ['خبز كامل', 'عدس']
+                },
+                vision_zones: {
+                    red_deep: 'طماطم',
+                    red_orange: 'جزر',
+                    orange_warm: 'فلفل أحمر',
+                    green_bright: 'خيار',
+                    green_dark: 'كوسة',
+                    green_leaf: 'بروكلي',
+                    yellow_egg: 'بيض',
+                    yellow_fruit: 'موز',
+                    yellow_tuber: 'بطاطا',
+                    white_meat: 'صدر دجاج',
+                    white_grain: 'أرز بسمتي',
+                    white_dairy: 'زبادي طبيعي',
+                    brown_bread: 'خبز كامل',
+                    brown_pulse: 'عدس'
+                }
             },
             zh: {
                 dir: 'ltr',
@@ -491,9 +601,11 @@
                 target_badge: '每日目标热量', prot: '蛋白质', carb: '碳水化合物', fat: '脂肪',
                 btn_go_kit: '第2步：选择厨房现有食材',
                 kit_link: '当前目标：{kcal} kcal/天 — 请选择您厨房里实际有的食材：',
-                cam_title: '扫描冰箱与厨房', cam_sub: '支持合影批量识别或相册多选',
-                cam_hint: '拍摄您厨房里所有现有食材的合影',
-                btn_photo: '批量拍照', btn_scan: '合影识别',
+                cam_title: '扫描食材照片', cam_sub: '支持单个食材或合影识别',
+                cam_hint: '拍摄单个食材或所有食材的合影',
+                btn_photo: '相机拍照', btn_gallery: '相册选择', btn_snap: '立即拍摄', btn_scan: '识别已上传照片',
+                toast_no_photo: '尚未上传照片！请先拍照或从相册选择照片。',
+                toast_photo_added: '已从您的照片中识别并添加 {n} 种食材！',
                 ing_title: '厨房现有食材清单', ing_sub: '用句点 « . » 分隔可一次性批量添加多种食材',
                 gauge_title: '营养均衡与目标达成度',
                 fam_prot: '蛋白质', fam_carb: '主食碳水', fam_veg: '新鲜蔬菜', fam_fat: '健康脂肪',
@@ -520,7 +632,30 @@
                 toast_batch_added: '已成功批量添加 {n} 种食材！',
                 toast_saved: '今日三餐食谱已保存至历史记录！',
                 toast_scanned: '合影识别完成：已批量添加食材！',
-                detected_sample: ['鸡蛋', '番茄', '鸡胸肉', '印度香米', '西葫芦']
+                detected_sample: ['鸡蛋', '番茄', '鸡胸肉', '印度香米', '西葫芦'],
+                vision_catalog: {
+                    red: ['番茄', '红甜椒'],
+                    green: ['西葫芦', '黄瓜', '西兰花'],
+                    yellow: ['鸡蛋', '香蕉', '土豆'],
+                    white: ['鸡胸肉', '印度香米', '原味酸奶'],
+                    brown: ['全麦面包', '扁豆']
+                },
+                vision_zones: {
+                    red_deep: '番茄',
+                    red_orange: '胡萝卜',
+                    orange_warm: '红甜椒',
+                    green_bright: '黄瓜',
+                    green_dark: '西葫芦',
+                    green_leaf: '西兰花',
+                    yellow_egg: '鸡蛋',
+                    yellow_fruit: '香蕉',
+                    yellow_tuber: '土豆',
+                    white_meat: '鸡胸肉',
+                    white_grain: '印度香米',
+                    white_dairy: '原味酸奶',
+                    brown_bread: '全麦面包',
+                    brown_pulse: '扁豆'
+                }
             },
             ru: {
                 dir: 'ltr',
@@ -535,9 +670,11 @@
                 target_badge: 'Целевая калорийность', prot: 'Белки', carb: 'Углеводы', fat: 'Жиры',
                 btn_go_kit: 'Шаг 2: Выбрать продукты на кухне',
                 kit_link: 'Активная цель: {kcal} ккал/день — выберите продукты, которые есть дома:',
-                cam_title: 'Сканер холодильника', cam_sub: 'Групповое фото или выбор из галереи',
-                cam_hint: 'Сделайте общее фото всех доступных продуктов',
-                btn_photo: 'Общее фото', btn_scan: 'Анализ группы',
+                cam_title: 'Сканер продуктов', cam_sub: 'Одиночное или групповое фото',
+                cam_hint: 'Сделайте фото одного продукта или группы',
+                btn_photo: 'Камера', btn_gallery: 'Галерея', btn_snap: 'Снять', btn_scan: 'Анализ загруженного фото',
+                toast_no_photo: 'Фото не загружено! Сначала сделайте или выберите фото.',
+                toast_photo_added: 'Распознано и добавлено продуктов с фото: {n}!',
                 ing_title: 'Продукты в наличии на кухне', ing_sub: 'Разделяйте продукты точкой « . » для группового ввода',
                 gauge_title: 'Баланс и достижение цели',
                 fam_prot: 'Белки', fam_carb: 'Гарниры', fam_veg: 'Овощи', fam_fat: 'Полезные жиры',
@@ -564,7 +701,30 @@
                 toast_batch_added: 'Добавлено продуктов: {n}!',
                 toast_saved: 'Меню из 3 блюд сохранено в историю!',
                 toast_scanned: 'Групповое фото распознано: продукты добавлены!',
-                detected_sample: ['Яйца', 'Томаты', 'Куриная грудка', 'Рис басмати', 'Кабачки']
+                detected_sample: ['Яйца', 'Томаты', 'Куриная грудка', 'Рис басмати', 'Кабачки'],
+                vision_catalog: {
+                    red: ['Томаты', 'Красный перец'],
+                    green: ['Кабачки', 'Огурцы', 'Брокколи'],
+                    yellow: ['Яйца', 'Банан', 'Картофель'],
+                    white: ['Куриная грудка', 'Рис басмати', 'Натуральный йогурт'],
+                    brown: ['Цельнозерновой хлеб', 'Чечевица']
+                },
+                vision_zones: {
+                    red_deep: 'Томаты',
+                    red_orange: 'Морковь',
+                    orange_warm: 'Красный перец',
+                    green_bright: 'Огурцы',
+                    green_dark: 'Кабачки',
+                    green_leaf: 'Брокколи',
+                    yellow_egg: 'Яйца',
+                    yellow_fruit: 'Банан',
+                    yellow_tuber: 'Картофель',
+                    white_meat: 'Куриная грудка',
+                    white_grain: 'Рис басмати',
+                    white_dairy: 'Натуральный йогурт',
+                    brown_bread: 'Цельнозерновой хлеб',
+                    brown_pulse: 'Чечевица'
+                }
             },
             he: {
                 dir: 'rtl',
@@ -579,9 +739,11 @@
                 target_badge: 'יעד קלורי יומי', prot: 'חלבון', carb: 'פחמימות', fat: 'שומנים',
                 btn_go_kit: 'שלב 2: בחירת מצרכים במטבח',
                 kit_link: 'יעד פעיל: {kcal} קלוריות/יום — בחר את המצרכים הזמינים אצלך:',
-                cam_title: 'סריקת המקרר והמטבח', cam_sub: 'צילום קבוצתי או מהגלריה',
-                cam_hint: 'צלם תמונה קבוצתית של המצרכים הזמינים אצלך',
-                btn_photo: 'צילום קבוצתי', btn_scan: 'נתח קבוצה',
+                cam_title: 'סריקת מצרכים', cam_sub: 'צילום בודד או קבוצתי',
+                cam_hint: 'צלם מצרך בודד או קבוצת מצרכים',
+                btn_photo: 'מצלמה', btn_gallery: 'גלריה', btn_snap: 'צלם עכשיו', btn_scan: 'נתח תמונה שנטענה',
+                toast_no_photo: 'לא נטענה תמונה! צלם או בחר תמונה תחילה.',
+                toast_photo_added: 'זוהו ונוספו {n} מצרכים מהתמונה שלך!',
                 ing_title: 'מצרכים זמינים במטבח', ing_sub: 'הפרד מצרכים בנקודה « . » להוספה בבת אחת',
                 gauge_title: 'איזון והשגת היעד בזמן אמת',
                 fam_prot: 'חלבונים', fam_carb: 'פחמימות', fam_veg: 'ירקות', fam_fat: 'שומן בריא',
@@ -608,8 +770,220 @@
                 toast_batch_added: 'נוספו {n} מצרכים למטבח שלך!',
                 toast_saved: 'תפריט 3 הארוחות נשמר בהיסטוריה!',
                 toast_scanned: 'ניתוח התמונה הקבוצתית הושלם: המצרכים נוספו!',
-                detected_sample: ['ביצים', 'עגבניות', 'חזה עוף', 'אורז בסמטי', 'קישואים']
+                detected_sample: ['ביצים', 'עגבניות', 'חזה עוף', 'אורז בסמטי', 'קישואים'],
+                vision_catalog: {
+                    red: ['עגבניות', 'פלפל אדום'],
+                    green: ['קישואים', 'מלפפון', 'ברוקולי'],
+                    yellow: ['ביצים', 'בננה', 'תפוחי אדמה'],
+                    white: ['חזה עוף', 'אורז בסמטי', 'יוגורט טבעי'],
+                    brown: ['לחם מלא', 'עדשים']
+                },
+                vision_zones: {
+                    red_deep: 'עגבניות',
+                    red_orange: 'גזר',
+                    orange_warm: 'פלפל אדום',
+                    green_bright: 'מלפפון',
+                    green_dark: 'קישואים',
+                    green_leaf: 'ברוקולי',
+                    yellow_egg: 'ביצים',
+                    yellow_fruit: 'בננה',
+                    yellow_tuber: 'תפוחי אדמה',
+                    white_meat: 'חזה עוף',
+                    white_grain: 'אורז בסמטי',
+                    white_dairy: 'יוגורט טבעי',
+                    brown_bread: 'לחם מלא',
+                    brown_pulse: 'עדשים'
+                }
             }
+        };
+
+        function t(key) {
+            return (I18N[state.lang] && I18N[state.lang][key]) || I18N.fr[key] || key;
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-msg').textContent = msg;
+            box.classList.remove('opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => box.classList.add('opacity-0'), 3000);
+        }
+
+        // Changement de langue et mise à jour de l'interface (LTR / RTL)
+        window.setLanguage = function(lang) {
+            state.lang = lang;
+            const cfg = I18N[lang] || I18N.fr;
+            document.documentElement.lang = lang;
+            document.documentElement.dir = cfg.dir;
+
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                const active = btn.dataset.lang === lang;
+                btn.className = active
+                    ? 'lang-btn px-2 py-1 rounded-lg text-xs font-extrabold transition-all bg-orange-500 text-white shadow-xs'
+                    : 'lang-btn px-2 py-1 rounded-lg text-xs font-extrabold transition-all text-sky-200 hover:text-white';
+            });
+
+            const textMap = {
+                'header-subtitle': 'sub',
+        // Analyse visuelle multi-zones (grille 3x3 + HSL) pour détecter chaque aliment individuellement même sur une photo collective
+        function rgbToHsl(r, g, b) {
+            r /= 255; g /= 255; b /= 255;
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            let h = 0, s = 0, l = (max + min) / 2;
+            if (max !== min) {
+                const d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch (max) {
+                    case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+                    case g: h = ((b - r) / d + 2) / 6; break;
+                    case b: h = ((r - g) / d + 4) / 6; break;
+                }
+            }
+            return { h: h * 360, s: s * 100, l: l * 100 };
+        }
+
+        function classifyZoneSignature(zonePixels, zonesDict) {
+            let sumH = 0, sumS = 0, sumL = 0, vividCount = 0, lightNeutral = 0, warmBrown = 0, total = 0;
+            const lums = [];
+
+            for (const { r, g, b } of zonePixels) {
+                const { h, s, l } = rgbToHsl(r, g, b);
+                lums.push(l);
+                total++;
+                if (s > 24 && l > 15 && l < 88) {
+                    sumH += h; sumS += s; sumL += l; vividCount++;
+                } else if (l >= 68 && s <= 26) {
+                    lightNeutral++;
+                } else if (l >= 22 && l < 62 && h >= 12 && h <= 45 && s >= 15) {
+                    warmBrown++;
+                }
+            }
+
+            if (!total) return null;
+            const meanL = lums.reduce((a, b) => a + b, 0) / total;
+            const textureVar = lums.reduce((acc, v) => acc + Math.abs(v - meanL), 0) / total;
+
+            // Ignorer les fonds très sombres ou uniformes vides (table/mur vide)
+            if (meanL < 14 || (vividCount / total < 0.14 && textureVar < 4.2 && lightNeutral / total < 0.55)) {
+                return null;
+            }
+
+            if (vividCount / total >= 0.22) {
+                const avgH = sumH / vividCount;
+                const avgS = sumS / vividCount;
+                const avgL = sumL / vividCount;
+
+                if (avgH >= 342 || avgH < 14) return zonesDict.red_deep;
+                if (avgH >= 14 && avgH < 27) return avgS > 52 ? zonesDict.orange_warm : zonesDict.red_orange;
+                if (avgH >= 27 && avgH < 64) {
+                    if (avgS > 48 && avgL > 48) return zonesDict.yellow_fruit;
+                    if (textureVar > 9) return zonesDict.yellow_egg;
+                    return zonesDict.yellow_tuber;
+                }
+                if (avgH >= 64 && avgH <= 165) {
+                    if (textureVar > 11) return zonesDict.green_leaf;
+                    return avgL > 46 ? zonesDict.green_bright : zonesDict.green_dark;
+                }
+            }
+
+            if (warmBrown / total >= 0.28) {
+                return textureVar > 9.5 ? zonesDict.brown_pulse : zonesDict.brown_bread;
+            }
+
+            if (lightNeutral / total >= 0.38) {
+                if (textureVar > 10.5) return zonesDict.white_grain;
+                if (textureVar > 5.5) return zonesDict.white_meat;
+                return zonesDict.white_dairy;
+            }
+
+            return null;
+        }
+
+        function extractFoodsFromImage(dataUrl) {
+            return new Promise(resolve => {
+                const img = new Image();
+                img.onload = () => {
+                    const size = 96;
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    canvas.width = size;
+                    canvas.height = size;
+                    ctx.drawImage(img, 0, 0, size, size);
+                    const data = ctx.getImageData(0, 0, size, size).data;
+
+                    const zonesDict = (I18N[state.lang] && I18N[state.lang].vision_zones) || I18N.fr.vision_zones;
+                    const grid = 3;
+                    const cell = size / grid;
+                    const detected = [];
+
+                    // Inspection indépendante de chacune des 9 zones spatiales (3x3)
+                    for (let gy = 0; gy < grid; gy++) {
+                        for (let gx = 0; gx < grid; gx++) {
+                            const zonePixels = [];
+                            for (let y = gy * cell; y < (gy + 1) * cell; y += 2) {
+                                for (let x = gx * cell; x < (gx + 1) * cell; x += 2) {
+                                    const idx = (y * size + x) * 4;
+                                    zonePixels.push({ r: data[idx], g: data[idx + 1], b: data[idx + 2] });
+                                }
+                            }
+                            const food = classifyZoneSignature(zonePixels, zonesDict);
+                            if (food && !detected.includes(food)) {
+                                detected.push(food);
+                            }
+                        }
+                    }
+
+                    // Inspection supplémentaire du cadre central (pour un aliment posé au milieu)
+                    const centerPixels = [];
+                    for (let y = 24; y < 72; y += 2) {
+                        for (let x = 24; x < 72; x += 2) {
+                            const idx = (y * size + x) * 4;
+                            centerPixels.push({ r: data[idx], g: data[idx + 1], b: data[idx + 2] });
+                        }
+                    }
+                    const centerFood = classifyZoneSignature(centerPixels, zonesDict);
+                    if (centerFood && !detected.includes(centerFood)) {
+                        detected.unshift(centerFood);
+                    }
+
+                    resolve(detected.slice(0, 8));
+                };
+                img.onerror = () => resolve([]);
+                img.src = dataUrl;
+            });
+        }
+
+        window.analyzeUploadedPhotos = async function() {
+            if (!state.uploadedPhotos || state.uploadedPhotos.length === 0) {
+                showToast(t('toast_no_photo'));
+                return;
+            }
+
+            const overlay = document.getElementById('scan-overlay');
+            overlay.classList.remove('hidden');
+
+            let totalAdded = 0;
+            for (const photo of state.uploadedPhotos) {
+                const detectedItems = await extractFoodsFromImage(photo.dataUrl);
+                detectedItems.forEach(item => {
+                    if (!state.ingredients.some(i => i.toLowerCase() === item.toLowerCase())) {
+                        state.ingredients.push(item);
+                        state.recommendedItems = state.recommendedItems.filter(i => i.toLowerCase() !== item.toLowerCase());
+                        totalAdded++;
+                    }
+                });
+            }
+
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                renderIngredients();
+                syncRecommendedBannerRealtime();
+                showToast(t('toast_photo_added').replace('{n}', totalAdded));
+            }, 600);
         };
 
         function t(key) {
@@ -654,7 +1028,7 @@
                 'res-target-badge': 'target_badge', 'lbl-prot': 'prot', 'lbl-carb': 'carb', 'lbl-fat': 'fat',
                 'btn-go-kitchen': 'btn_go_kit',
                 'cam-title': 'cam_title', 'cam-sub': 'cam_sub', 'cam-hint': 'cam_hint',
-                'btn-take-photo': 'btn_photo', 'btn-demo-scan': 'btn_scan',
+                'btn-take-photo': 'btn_photo', 'btn-gallery-photo': 'btn_gallery', 'btn-snap-live': 'btn_snap', 'btn-demo-scan': 'btn_scan',
                 'ing-list-title': 'ing_title', 'ing-list-sub': 'ing_sub',
                 'gauge-title': 'gauge_title',
                 'fam-prot': 'fam_prot', 'fam-carb': 'fam_carb', 'fam-veg': 'fam_veg', 'fam-fat': 'fam_fat',
@@ -686,8 +1060,325 @@
             renderHistory();
         };
 
-        // Navigation entre onglets
+        // Canvas hors-écran unique réutilisable (réduit l'empreinte mémoire et accélère l'analyse)
+        const _sharedCanvas = document.createElement('canvas');
+        const _sharedCtx = _sharedCanvas.getContext('2d', { willReadFrequently: true });
+
+        // Analyse visuelle multi-zones (grille 3x3 + HSL) pour détecter chaque aliment individuellement même sur une photo collective
+        function rgbToHsl(r, g, b) {
+            r /= 255; g /= 255; b /= 255;
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            let h = 0, s = 0, l = (max + min) / 2;
+            if (max !== min) {
+                const d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch (max) {
+                    case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+                    case g: h = ((b - r) / d + 2) / 6; break;
+                    case b: h = ((r - g) / d + 4) / 6; break;
+                }
+            }
+            return { h: h * 360, s: s * 100, l: l * 100 };
+        }
+
+        function classifyZoneSignature(zonePixels, zonesDict) {
+            let sumH = 0, sumS = 0, sumL = 0, vividCount = 0, lightNeutral = 0, warmBrown = 0, total = 0;
+            const lums = [];
+
+            for (const { r, g, b } of zonePixels) {
+                const { h, s, l } = rgbToHsl(r, g, b);
+                lums.push(l);
+                total++;
+                if (s > 24 && l > 15 && l < 88) {
+                    sumH += h; sumS += s; sumL += l; vividCount++;
+                } else if (l >= 68 && s <= 26) {
+                    lightNeutral++;
+                } else if (l >= 22 && l < 62 && h >= 12 && h <= 45 && s >= 15) {
+                    warmBrown++;
+                }
+            }
+
+            if (!total) return null;
+            const meanL = lums.reduce((a, b) => a + b, 0) / total;
+            const textureVar = lums.reduce((acc, v) => acc + Math.abs(v - meanL), 0) / total;
+
+            if (meanL < 14 || (vividCount / total < 0.14 && textureVar < 4.2 && lightNeutral / total < 0.55)) {
+                return null;
+            }
+
+            if (vividCount / total >= 0.22) {
+                const avgH = sumH / vividCount;
+                const avgS = sumS / vividCount;
+                const avgL = sumL / vividCount;
+
+                if (avgH >= 342 || avgH < 14) return zonesDict.red_deep;
+                if (avgH >= 14 && avgH < 27) return avgS > 52 ? zonesDict.orange_warm : zonesDict.red_orange;
+                if (avgH >= 27 && avgH < 64) {
+                    if (avgS > 48 && avgL > 48) return zonesDict.yellow_fruit;
+                    if (textureVar > 9) return zonesDict.yellow_egg;
+                    return zonesDict.yellow_tuber;
+                }
+                if (avgH >= 64 && avgH <= 165) {
+                    if (textureVar > 11) return zonesDict.green_leaf;
+                    return avgL > 46 ? zonesDict.green_bright : zonesDict.green_dark;
+                }
+            }
+
+            if (warmBrown / total >= 0.28) {
+                return textureVar > 9.5 ? zonesDict.brown_pulse : zonesDict.brown_bread;
+            }
+
+            if (lightNeutral / total >= 0.38) {
+                if (textureVar > 10.5) return zonesDict.white_grain;
+                if (textureVar > 5.5) return zonesDict.white_meat;
+                return zonesDict.white_dairy;
+            }
+
+            return null;
+        }
+
+        function extractFoodsFromImage(dataUrl) {
+            return new Promise(resolve => {
+                const img = new Image();
+                img.onload = () => {
+                    const size = 96;
+                    _sharedCanvas.width = size;
+                    _sharedCanvas.height = size;
+                    _sharedCtx.drawImage(img, 0, 0, size, size);
+                    const data = _sharedCtx.getImageData(0, 0, size, size).data;
+
+                    const zonesDict = (I18N[state.lang] && I18N[state.lang].vision_zones) || I18N.fr.vision_zones;
+                    const grid = 3;
+                    const cell = size / grid;
+                    const detected = [];
+
+                    for (let gy = 0; gy < grid; gy++) {
+                        for (let gx = 0; gx < grid; gx++) {
+                            const zonePixels = [];
+                            for (let y = gy * cell; y < (gy + 1) * cell; y += 2) {
+                                for (let x = gx * cell; x < (gx + 1) * cell; x += 2) {
+                                    const idx = (y * size + x) * 4;
+                                    zonePixels.push({ r: data[idx], g: data[idx + 1], b: data[idx + 2] });
+                                }
+                            }
+                            const food = classifyZoneSignature(zonePixels, zonesDict);
+                            if (food && !detected.includes(food)) {
+                                detected.push(food);
+                            }
+                        }
+                    }
+
+                    const centerPixels = [];
+                    for (let y = 24; y < 72; y += 2) {
+                        for (let x = 24; x < 72; x += 2) {
+                            const idx = (y * size + x) * 4;
+                            centerPixels.push({ r: data[idx], g: data[idx + 1], b: data[idx + 2] });
+                        }
+                    }
+                    const centerFood = classifyZoneSignature(centerPixels, zonesDict);
+                    if (centerFood && !detected.includes(centerFood)) {
+                        detected.unshift(centerFood);
+                    }
+
+                    resolve(detected.slice(0, 8));
+                };
+                img.onerror = () => resolve([]);
+                img.src = dataUrl;
+            });
+        }
+
+        // Démarrage ultra-rapide de la caméra native (WebRTC) avec autofocus continu et repli universel
+        window.openSmartCamera = async function() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                document.getElementById('camera-input').click();
+                return;
+            }
+            try {
+                stopLiveCamera(false);
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: false,
+                    video: {
+                        facingMode: { ideal: 'environment' },
+                        width: { ideal: 1280, max: 1920 },
+                        height: { ideal: 720, max: 1080 }
+                    }
+                });
+                state.liveStream = stream;
+                state.torchOn = false;
+
+                const video = document.getElementById('camera-live-video');
+                video.srcObject = stream;
+                await video.play();
+
+                video.classList.remove('hidden');
+                document.getElementById('kitchen-preview-img').classList.add('hidden');
+                document.getElementById('cam-placeholder').classList.add('hidden');
+                document.getElementById('live-cam-controls').classList.remove('hidden');
+
+                // Optimisation matérielle : autofocus continu, exposition auto et détection de torche/flash
+                const track = stream.getVideoTracks()[0];
+                if (track && typeof track.getCapabilities === 'function') {
+                    const caps = track.getCapabilities();
+                    const advanced = [];
+                    if (caps.focusMode && caps.focusMode.includes('continuous')) advanced.push({ focusMode: 'continuous' });
+                    if (caps.exposureMode && caps.exposureMode.includes('continuous')) advanced.push({ exposureMode: 'continuous' });
+                    if (caps.whiteBalanceMode && caps.whiteBalanceMode.includes('continuous')) advanced.push({ whiteBalanceMode: 'continuous' });
+                    if (advanced.length > 0) {
+                        track.applyConstraints({ advanced }).catch(() => {});
+                    }
+                    const torchBtn = document.getElementById('btn-toggle-torch');
+                    if (caps.torch) torchBtn.classList.remove('hidden');
+                    else torchBtn.classList.add('hidden');
+                }
+            } catch (err) {
+                // Repli automatique instantané vers l'appareil photo natif Android si permission bloquée ou WebView
+                document.getElementById('camera-input').click();
+            }
+        };
+
+        window.toggleCameraTorch = async function() {
+            if (!state.liveStream) return;
+            const track = state.liveStream.getVideoTracks()[0];
+            if (!track) return;
+            state.torchOn = !state.torchOn;
+            try {
+                await track.applyConstraints({ advanced: [{ torch: state.torchOn }] });
+                const btn = document.getElementById('btn-toggle-torch');
+                btn.classList.toggle('bg-amber-500', state.torchOn);
+                btn.classList.toggle('text-slate-950', state.torchOn);
+            } catch (e) {
+                state.torchOn = false;
+            }
+        };
+
+        window.stopLiveCamera = function(restorePlaceholder = false) {
+            if (state.liveStream) {
+                state.liveStream.getTracks().forEach(track => track.stop());
+                state.liveStream = null;
+            }
+            state.torchOn = false;
+            const video = document.getElementById('camera-live-video');
+            if (video) {
+                video.pause();
+                video.srcObject = null;
+                video.classList.add('hidden');
+            }
+            const controls = document.getElementById('live-cam-controls');
+            if (controls) controls.classList.add('hidden');
+            if (restorePlaceholder && state.uploadedPhotos.length === 0) {
+                document.getElementById('cam-placeholder').classList.remove('hidden');
+            }
+        };
+
+        // Capture instantanée haute netteté depuis le flux vidéo actif
+        window.captureLiveFrame = function() {
+            const video = document.getElementById('camera-live-video');
+            if (!video || !video.videoWidth) return;
+
+            const maxDim = 960;
+            const scale = Math.min(1, maxDim / Math.max(video.videoWidth, video.videoHeight));
+            _sharedCanvas.width = Math.round(video.videoWidth * scale);
+            _sharedCanvas.height = Math.round(video.videoHeight * scale);
+            _sharedCtx.drawImage(video, 0, 0, _sharedCanvas.width, _sharedCanvas.height);
+
+            const dataUrl = _sharedCanvas.toDataURL('image/jpeg', 0.88);
+            stopLiveCamera(false);
+
+            state.uploadedPhotos = [{ dataUrl, name: 'capture_live.jpg' }];
+            const img = document.getElementById('kitchen-preview-img');
+            img.src = dataUrl;
+            img.classList.remove('hidden');
+            document.getElementById('cam-placeholder').classList.add('hidden');
+
+            const pill = document.getElementById('photo-count-pill');
+            pill.textContent = '1 photo';
+            pill.classList.remove('hidden');
+
+            analyzeUploadedPhotos();
+        };
+
+        // Gestion optimisée des photos importées (compression légère à la volée pour économiser la RAM mobile)
+        function compressImageFile(file) {
+            return new Promise(resolve => {
+                const objectUrl = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => {
+                    const maxDim = 960;
+                    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+                    _sharedCanvas.width = Math.round(img.width * scale);
+                    _sharedCanvas.height = Math.round(img.height * scale);
+                    _sharedCtx.drawImage(img, 0, 0, _sharedCanvas.width, _sharedCanvas.height);
+                    URL.revokeObjectURL(objectUrl);
+                    resolve(_sharedCanvas.toDataURL('image/jpeg', 0.85));
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(objectUrl);
+                    resolve(null);
+                };
+                img.src = objectUrl;
+            });
+        }
+
+        window.handleKitchenPhoto = async function(event) {
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+            stopLiveCamera(false);
+
+            state.uploadedPhotos = [];
+            for (let i = 0; i < files.length; i++) {
+                const compressedUrl = await compressImageFile(files[i]);
+                if (!compressedUrl) continue;
+                state.uploadedPhotos.push({ dataUrl: compressedUrl, name: files[i].name });
+
+                if (state.uploadedPhotos.length === 1) {
+                    const img = document.getElementById('kitchen-preview-img');
+                    img.src = compressedUrl;
+                    img.classList.remove('hidden');
+                    document.getElementById('cam-placeholder').classList.add('hidden');
+                }
+            }
+
+            if (state.uploadedPhotos.length > 0) {
+                const pill = document.getElementById('photo-count-pill');
+                pill.textContent = `${state.uploadedPhotos.length} photo${state.uploadedPhotos.length > 1 ? 's' : ''}`;
+                pill.classList.remove('hidden');
+                analyzeUploadedPhotos();
+            }
+            event.target.value = '';
+        };
+
+        window.analyzeUploadedPhotos = async function() {
+            if (!state.uploadedPhotos || state.uploadedPhotos.length === 0) {
+                showToast(t('toast_no_photo'));
+                return;
+            }
+
+            const overlay = document.getElementById('scan-overlay');
+            overlay.classList.remove('hidden');
+
+            let totalAdded = 0;
+            for (const photo of state.uploadedPhotos) {
+                const detectedItems = await extractFoodsFromImage(photo.dataUrl);
+                detectedItems.forEach(item => {
+                    if (!state.ingredients.some(i => i.toLowerCase() === item.toLowerCase())) {
+                        state.ingredients.push(item);
+                        state.recommendedItems = state.recommendedItems.filter(i => i.toLowerCase() !== item.toLowerCase());
+                        totalAdded++;
+                    }
+                });
+            }
+
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                renderIngredients();
+                syncRecommendedBannerRealtime();
+                showToast(t('toast_photo_added').replace('{n}', totalAdded));
+            }, 350);
+        };
+
+        // Navigation entre onglets (avec libération automatique de la caméra pour économiser batterie/RAM)
         window.switchTab = function(tabName) {
+            if (tabName !== 'kitchen') stopLiveCamera(true);
             state.activeTab = tabName;
             document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
             document.getElementById(`tab-${tabName}`).classList.remove('hidden');
@@ -751,38 +1442,6 @@
             document.getElementById('kitchen-goal-pill').textContent = goalSelect.options[goalSelect.selectedIndex].text;
             document.getElementById('kitchen-link-info').textContent = t('kit_link').replace('{kcal}', kcal);
             updateGoalProgressDashboard();
-        };
-
-        // Gestion de la photo collective (une ou plusieurs photos à la fois)
-        window.handleKitchenPhoto = function(event) {
-            const files = event.target.files;
-            if (!files || files.length === 0) return;
-            const reader = new FileReader();
-            reader.onload = e => {
-                const img = document.getElementById('kitchen-preview-img');
-                img.src = e.target.result;
-                img.classList.remove('hidden');
-                document.getElementById('cam-placeholder').classList.add('hidden');
-                simulateAiPhotoDetection();
-            };
-            reader.readAsDataURL(files[0]);
-        };
-
-        window.simulateAiPhotoDetection = function() {
-            const overlay = document.getElementById('scan-overlay');
-            overlay.classList.remove('hidden');
-            setTimeout(() => {
-                overlay.classList.add('hidden');
-                const detected = t('detected_sample');
-                detected.forEach(item => {
-                    if (!state.ingredients.some(i => i.toLowerCase() === item.toLowerCase())) {
-                        state.ingredients.push(item);
-                    }
-                });
-                renderIngredients();
-                syncRecommendedBannerRealtime();
-                showToast(t('toast_scanned'));
-            }, 900);
         };
 
         // Ajout individuel ou groupé (séparé par un point "." ou retour à la ligne)

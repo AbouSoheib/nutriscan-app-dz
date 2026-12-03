@@ -215,7 +215,25 @@
                                     <p id="cam-sub" class="text-xs font-medium text-slate-600">Photo individuelle ou collective</p>
                                 </div>
                             </div>
-                            <span id="photo-count-pill" class="hidden px-3 py-1 rounded-full bg-sky-900 text-orange-300 text-xs font-black shadow-xs">1 photo</span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="toggleApiKeyBox()" title="Clé IA Vision" class="p-2 rounded-xl bg-slate-100 hover:bg-sky-100 text-sky-900 border border-slate-200 text-xs font-bold flex items-center gap-1">
+                                    <i class="ph-bold ph-key text-orange-500"></i>
+                                    <span id="ai-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                </button>
+                                <span id="photo-count-pill" class="hidden px-3 py-1 rounded-full bg-sky-900 text-orange-300 text-xs font-black shadow-xs">1 photo</span>
+                            </div>
+                        </div>
+
+                        <!-- Configuration rapide clé API Gemini Vision (optionnelle, sauvegardée localement) -->
+                        <div id="api-key-box" class="hidden rounded-2xl bg-sky-50 border border-sky-200 p-3 space-y-2 text-xs">
+                            <p class="font-extrabold text-sky-950 flex items-center gap-1.5">
+                                <i class="ph-fill ph-sparkle text-orange-500"></i>
+                                <span>Activer la reconnaissance photo IA réelle (Google AI Studio) :</span>
+                            </p>
+                            <div class="flex gap-1.5">
+                                <input type="password" id="gemini-key-input" placeholder="Collez votre clé AIzaSy..." class="flex-1 rounded-xl border border-sky-300 bg-white px-3 py-2 text-xs font-semibold focus:outline-none">
+                                <button type="button" onclick="saveUserGeminiKey()" class="px-3 py-2 rounded-xl bg-sky-900 text-white font-extrabold text-xs">OK</button>
+                            </div>
                         </div>
 
                         <!-- Zone d'aperçu photo / flux caméra natif haute clarté -->
@@ -275,6 +293,7 @@
 
                 <!-- Colonne Panier Réel & Panier Recommandé -->
                 <div class="lg:col-span-7 bg-white rounded-3xl p-5 shadow-md border border-slate-300/80 flex flex-col justify-between space-y-4">
+                    <div class="space-y-4">
                         <!-- Écran dynamique en temps réel : État d'atteinte de l'objectif (Haute Lisibilité) -->
                         <div class="rounded-2xl bg-sky-50 text-sky-950 p-4 border border-sky-200 shadow-2xs space-y-2.5">
                             <div class="flex items-center justify-between gap-2 text-xs">
@@ -297,31 +316,6 @@
                                 <div id="fam-carb" class="px-1.5 py-1.5 rounded-lg bg-white text-slate-600 border border-slate-200 transition-all">Féculents</div>
                                 <div id="fam-veg" class="px-1.5 py-1.5 rounded-lg bg-white text-slate-600 border border-slate-200 transition-all">Légumes</div>
                                 <div id="fam-fat" class="px-1.5 py-1.5 rounded-lg bg-white text-slate-600 border border-slate-200 transition-all">Bons lipides</div>
-                            </div>
-                        </div>
-
-                        <!-- Écran dynamique en temps réel : État d'atteinte de l'objectif -->
-                        <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-sky-950 to-slate-900 text-white p-4 border border-sky-800/80 shadow-inner space-y-2.5">
-                            <div class="flex items-center justify-between gap-2 text-xs">
-                                <span class="font-extrabold flex items-center gap-1.5 text-sky-200">
-                                    <i class="ph-fill ph-gauge text-orange-400 text-base"></i>
-                                    <span id="gauge-title">Équilibre & Atteinte de l'objectif</span>
-                                </span>
-                                <div class="flex items-center gap-2">
-                                    <span id="gauge-kcal-lbl" class="text-[11px] font-bold text-sky-300">0 / 2150 kcal</span>
-                                    <span id="gauge-pct-badge" class="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[11px] font-black">0%</span>
-                                </div>
-                            </div>
-                            <!-- Barre de progression animée -->
-                            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700/70">
-                                <div id="gauge-progress-bar" class="h-full rounded-full bg-gradient-to-r from-orange-500 via-amber-400 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
-                            </div>
-                            <!-- Indicateurs dynamiques des 4 familles nutritionnelles -->
-                            <div class="grid grid-cols-4 gap-1.5 pt-0.5 text-[10px] font-extrabold text-center">
-                                <div id="fam-prot" class="px-1.5 py-1 rounded-lg bg-white/5 text-slate-400 border border-white/10 transition-all">Protéines</div>
-                                <div id="fam-carb" class="px-1.5 py-1 rounded-lg bg-white/5 text-slate-400 border border-white/10 transition-all">Féculents</div>
-                                <div id="fam-veg" class="px-1.5 py-1 rounded-lg bg-white/5 text-slate-400 border border-white/10 transition-all">Légumes</div>
-                                <div id="fam-fat" class="px-1.5 py-1 rounded-lg bg-white/5 text-slate-400 border border-white/10 transition-all">Bons lipides</div>
                             </div>
                         </div>
 
@@ -952,90 +946,37 @@
         const _sharedCanvas = document.createElement('canvas');
         const _sharedCtx = _sharedCanvas.getContext('2d', { willReadFrequently: true });
 
-        // Analyse visuelle multi-zones (grille 3x3 + HSL) pour détecter chaque aliment individuellement même sur une photo collective
-        function rgbToHsl(r, g, b) {
-            r /= 255; g /= 255; b /= 255;
-            const max = Math.max(r, g, b), min = Math.min(r, g, b);
-            let h = 0, s = 0, l = (max + min) / 2;
-            if (max !== min) {
-                const d = max - min;
-                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-                switch (max) {
-                    case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
-                    case g: h = ((b - r) / d + 2) / 6; break;
-                    case b: h = ((r - g) / d + 4) / 6; break;
-                }
+        window.toggleApiKeyBox = function() {
+            const box = document.getElementById('api-key-box');
+            box.classList.toggle('hidden');
+            const inp = document.getElementById('gemini-key-input');
+            inp.value = localStorage.getItem('nutriscan_gemini_key') || '';
+        };
+
+        window.saveUserGeminiKey = function() {
+            const val = document.getElementById('gemini-key-input').value.trim();
+            if (val) {
+                localStorage.setItem('nutriscan_gemini_key', val);
+                document.getElementById('ai-status-dot').className = 'w-2 h-2 rounded-full bg-emerald-500';
+                showToast('Clé IA Vision enregistrée !');
+            } else {
+                localStorage.removeItem('nutriscan_gemini_key');
+                document.getElementById('ai-status-dot').className = 'w-2 h-2 rounded-full bg-amber-500';
             }
-            return { h: h * 360, s: s * 100, l: l * 100 };
-        }
+            document.getElementById('api-key-box').classList.add('hidden');
+        };
 
-        function classifyZoneSignature(zonePixels, zonesDict) {
-            let sumH = 0, sumS = 0, sumL = 0, vividCount = 0, lightNeutral = 0, warmBrown = 0, total = 0;
-            const lums = [];
-
-            for (const { r, g, b } of zonePixels) {
-                const { h, s, l } = rgbToHsl(r, g, b);
-                lums.push(l);
-                total++;
-                if (s > 24 && l > 15 && l < 88) {
-                    sumH += h; sumS += s; sumL += l; vividCount++;
-                } else if (l >= 68 && s <= 26) {
-                    lightNeutral++;
-                } else if (l >= 22 && l < 62 && h >= 12 && h <= 45 && s >= 15) {
-                    warmBrown++;
-                }
-            }
-
-            if (!total) return null;
-            const meanL = lums.reduce((a, b) => a + b, 0) / total;
-            const textureVar = lums.reduce((acc, v) => acc + Math.abs(v - meanL), 0) / total;
-
-            if (meanL < 14 || (vividCount / total < 0.14 && textureVar < 4.2 && lightNeutral / total < 0.55)) {
-                return null;
-            }
-
-            if (vividCount / total >= 0.22) {
-                const avgH = sumH / vividCount;
-                const avgS = sumS / vividCount;
-                const avgL = sumL / vividCount;
-
-                if (avgH >= 342 || avgH < 14) return zonesDict.red_deep;
-                if (avgH >= 14 && avgH < 27) return avgS > 52 ? zonesDict.orange_warm : zonesDict.red_orange;
-                if (avgH >= 27 && avgH < 64) {
-                    if (avgS > 48 && avgL > 48) return zonesDict.yellow_fruit;
-                    if (textureVar > 9) return zonesDict.yellow_egg;
-                    return zonesDict.yellow_tuber;
-                }
-                if (avgH >= 64 && avgH <= 165) {
-                    if (textureVar > 11) return zonesDict.green_leaf;
-                    return avgL > 46 ? zonesDict.green_bright : zonesDict.green_dark;
-                }
-            }
-
-            if (warmBrown / total >= 0.28) {
-                return textureVar > 9.5 ? zonesDict.brown_pulse : zonesDict.brown_bread;
-            }
-
-            if (lightNeutral / total >= 0.38) {
-                if (textureVar > 10.5) return zonesDict.white_grain;
-                if (textureVar > 5.5) return zonesDict.white_meat;
-                return zonesDict.white_dairy;
-            }
-
-            return null;
-        }
-
-        // Appel Gemini Vision (gemini-3-flash-preview) pour reconnaître fidèlement 1 ou plusieurs aliments sur une photo
+        // Appel Gemini Vision (gemini-3-flash-preview) pour reconnaître fidèlement 1 ou plusieurs aliments réels sur une photo
         async function detectFoodsWithGeminiVision(dataUrl) {
             const base64Data = dataUrl.split(',')[1];
-            if (!base64Data) return null;
+            if (!base64Data) return { ok: false, items: [] };
 
             const langNames = { fr: 'French', ar: 'Arabic', zh: 'Chinese', ru: 'Russian', he: 'Hebrew' };
             const targetLang = langNames[state.lang] || 'French';
-            const apiKey = "";
+            const apiKey = localStorage.getItem('nutriscan_gemini_key') || "";
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
-            const prompt = `Inspect this image carefully. Identify EVERY distinct food item, ingredient, fruit, vegetable, meat, fish, dairy product, grain, spice, or drink visible (whether it is a single item or a group photo of many groceries/ingredients on a table or inside a fridge). Do NOT guess items that are not visible. Return ONLY a JSON array of short, clear ingredient names translated into ${targetLang}.`;
+            const prompt = `Look carefully at this image. List ONLY the exact, real food items or ingredients clearly visible in this photo (whether 1 single item or multiple items together). Never guess or invent foods that are not clearly seen. Translate each food name into ${targetLang}. Return ONLY a JSON array of strings.`;
 
             const payload = {
                 contents: [{
@@ -1058,7 +999,7 @@
             for (let attempt = 0; attempt <= delays.length; attempt++) {
                 try {
                     const controller = new AbortController();
-                    const timeoutId = setTimeout(() => controller.abort(), 12000);
+                    const timeoutId = setTimeout(() => controller.abort(), 14000);
                     const res = await fetch(apiUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
@@ -1072,72 +1013,31 @@
                             await new Promise(r => setTimeout(r, delays[attempt]));
                             continue;
                         }
-                        return null;
+                        return { ok: false, items: [] };
                     }
 
                     const json = await res.json();
                     const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (!rawText) return null;
+                    if (!rawText) return { ok: false, items: [] };
                     const parsed = JSON.parse(rawText);
                     if (Array.isArray(parsed)) {
-                        return [...new Set(parsed.map(s => String(s).trim()).filter(Boolean))].slice(0, 18);
+                        const clean = [...new Set(parsed.map(s => String(s).trim()).filter(Boolean))].slice(0, 18);
+                        return { ok: true, items: clean };
                     }
-                    return null;
+                    return { ok: false, items: [] };
                 } catch (e) {
                     if (attempt < delays.length) {
                         await new Promise(r => setTimeout(r, delays[attempt]));
                     } else {
-                        return null;
+                        return { ok: false, items: [] };
                     }
                 }
             }
-            return null;
-        }
-
-        // Analyse locale multi-zones (grille 4x4 + centre) en secours hors-ligne sans biais vers les mêmes aliments
-        function extractFoodsLocalFallback(dataUrl) {
-            return new Promise(resolve => {
-                const img = new Image();
-                img.onload = () => {
-                    const size = 128;
-                    _sharedCanvas.width = size;
-                    _sharedCanvas.height = size;
-                    _sharedCtx.drawImage(img, 0, 0, size, size);
-                    const data = _sharedCtx.getImageData(0, 0, size, size).data;
-
-                    const zonesDict = (I18N[state.lang] && I18N[state.lang].vision_zones) || I18N.fr.vision_zones;
-                    const grid = 4;
-                    const cell = size / grid;
-                    const detected = [];
-
-                    for (let gy = 0; gy < grid; gy++) {
-                        for (let gx = 0; gx < grid; gx++) {
-                            const zonePixels = [];
-                            for (let y = gy * cell; y < (gy + 1) * cell; y += 2) {
-                                for (let x = gx * cell; x < (gx + 1) * cell; x += 2) {
-                                    const idx = (y * size + x) * 4;
-                                    zonePixels.push({ r: data[idx], g: data[idx + 1], b: data[idx + 2] });
-                                }
-                            }
-                            const food = classifyZoneSignature(zonePixels, zonesDict);
-                            if (food && !detected.includes(food)) {
-                                detected.push(food);
-                            }
-                        }
-                    }
-                    resolve(detected.slice(0, 10));
-                };
-                img.onerror = () => resolve([]);
-                img.src = dataUrl;
-            });
+            return { ok: false, items: [] };
         }
 
         async function extractFoodsFromImage(dataUrl) {
-            const aiDetected = await detectFoodsWithGeminiVision(dataUrl);
-            if (Array.isArray(aiDetected) && aiDetected.length > 0) {
-                return aiDetected;
-            }
-            return await extractFoodsLocalFallback(dataUrl);
+            return await detectFoodsWithGeminiVision(dataUrl);
         }
 
         // Navigation entre onglets
@@ -1373,23 +1273,35 @@
             overlay.classList.remove('hidden');
 
             let totalAdded = 0;
+            let aiConnected = false;
+
             for (const photo of state.uploadedPhotos) {
-                const detectedItems = await extractFoodsFromImage(photo.dataUrl);
-                detectedItems.forEach(item => {
-                    if (!state.ingredients.some(i => i.toLowerCase() === item.toLowerCase())) {
-                        state.ingredients.push(item);
-                        state.recommendedItems = state.recommendedItems.filter(i => i.toLowerCase() !== item.toLowerCase());
-                        totalAdded++;
-                    }
-                });
+                const res = await extractFoodsFromImage(photo.dataUrl);
+                if (res.ok) {
+                    aiConnected = true;
+                    res.items.forEach(item => {
+                        if (!state.ingredients.some(i => i.toLowerCase() === item.toLowerCase())) {
+                            state.ingredients.push(item);
+                            state.recommendedItems = state.recommendedItems.filter(i => i.toLowerCase() !== item.toLowerCase());
+                            totalAdded++;
+                        }
+                    });
+                }
             }
 
-            setTimeout(() => {
-                overlay.classList.add('hidden');
-                renderIngredients();
-                syncRecommendedBannerRealtime();
-                showToast(t('toast_photo_added').replace('{n}', totalAdded));
-            }, 150);
+            overlay.classList.add('hidden');
+
+            if (!aiConnected) {
+                // Ne jamais inventer de faux aliments sur Netlify sans clé IA : ouvrir la sélection rapide + champ clé
+                document.getElementById('api-key-box').classList.remove('hidden');
+                generateRecommendedBasket();
+                showToast('Photo chargée ! Cochez l’aliment ci-dessous ou activez la clé IA (🔑).');
+                return;
+            }
+
+            renderIngredients();
+            syncRecommendedBannerRealtime();
+            showToast(t('toast_photo_added').replace('{n}', totalAdded));
         };
 
         window.updateMealModeLabel = function() {
@@ -1735,6 +1647,10 @@
 
         // Initialisation au chargement
         window.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('nutriscan_gemini_key')) {
+                const dot = document.getElementById('ai-status-dot');
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+            }
             setLanguage('fr');
             renderIngredients();
             renderHistory();

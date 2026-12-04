@@ -378,7 +378,24 @@
                     </div>
 
                     <!-- Bouton Étape 3 : Composer le(s) repas -->
-                    <div class="pt-1">
+                    <div class="pt-1 space-y-2.5">
+                        <!-- Boîte de confirmation si le seuil n'est pas encore atteint -->
+                        <div id="step3-gate-box" class="hidden rounded-2xl bg-amber-50 border border-amber-300 p-3.5 text-xs text-amber-950 space-y-2.5 shadow-2xs">
+                            <div class="flex items-start gap-2">
+                                <i class="ph-fill ph-warning-circle text-amber-600 text-lg shrink-0 mt-0.5"></i>
+                                <p id="step3-gate-msg" class="font-bold leading-snug">Seuil nutritionnel non encore atteint. Complétez avec le Panier recommandé ou ignorez-le pour calculer quand même :</p>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" onclick="document.getElementById('step3-gate-box').classList.add('hidden'); generateRecommendedBasket();" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] flex items-center justify-center gap-1">
+                                    <i class="ph-bold ph-sparkle"></i>
+                                    <span id="btn-gate-rec">Panier recommandé</span>
+                                </button>
+                                <button type="button" onclick="document.getElementById('step3-gate-box').classList.add('hidden'); generateDietPlan(false, true);" class="py-2 px-3 rounded-xl bg-sky-900 hover:bg-sky-800 text-white font-extrabold text-[11px] flex items-center justify-center gap-1">
+                                    <i class="ph-bold ph-arrow-right"></i>
+                                    <span id="btn-gate-ignore">Ignorer & Calculer</span>
+                                </button>
+                            </div>
+                        </div>
                         <button onclick="generateDietPlan()" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black text-sm shadow-lg shadow-orange-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.99]">
                             <i class="ph-bold ph-cooking-pot text-lg"></i>
                             <span id="btn-generate-meals">Étape 3 : Composer mes 3 repas du jour</span>
@@ -520,6 +537,10 @@
                 btn_rec: 'Panier recommandé',
                 btn_rec_done: 'Besoins atteints ✓',
                 needs_met_msg: 'Rappel : Vos besoins sont atteints ! Votre panier suffit pour calculer vos repas équilibrés.',
+                toast_limit_reached: 'Seuil atteint ! Aucun ajout supplémentaire nécessaire (retirez un aliment si vous souhaitez le remplacer).',
+                gate_msg: 'Seuil nutritionnel non encore atteint. Complétez avec le Panier recommandé ou ignorez-le pour calculer avec vos aliments actuels :',
+                btn_gate_rec: 'Compléter le panier',
+                btn_gate_ignore: 'Ignorer & Calculer',
                 rec_banner_t: 'Suggestions variées d’équilibre (Sélectionnez au choix)',
                 rec_added_msg: 'Cliquez sur les aliments souhaités pour les ajouter à votre cuisine ({kcal} kcal) :',
                 rec_sufficient: 'Objectif atteint ! Votre panier est complet et équilibré pour vos 3 repas.',
@@ -599,6 +620,10 @@
                 btn_rec: 'السلة الموصى بها',
                 btn_rec_done: 'تم تحقيق الاحتياجات ✓',
                 needs_met_msg: 'تذكير: تم تحقيق احتياجاتك! الأطعمة المختارة كافية لحساب وجباتك المتوازنة.',
+                toast_limit_reached: 'تم بلوغ الحد المطلوب! لا حاجة لإضافة أطعمة أخرى (احذف مكوناً إذا أردت استبداله).',
+                gate_msg: 'لم يتم بلوغ الحد الغذائي المطلوب بعد. أكمل بالسلة الموصى بها أو تجاهلها للحساب بمكوناتك الحالية:',
+                btn_gate_rec: 'إكمال بالسلة',
+                btn_gate_ignore: 'تجاهل وحساب',
                 rec_banner_t: 'اقتراحات متنوعة للتوازن (اختر ما يناسبك)',
                 rec_added_msg: 'اضغط على الأطعمة التي ترغب في إضافتها لمطبخك ({kcal} سعرة):',
                 rec_sufficient: 'تم تحقيق الهدف! سلتك متوازنة وكافية لوجباتك الثلاث.',
@@ -678,6 +703,10 @@
                 btn_rec: '推荐平衡菜篮',
                 btn_rec_done: '需求已达标 ✓',
                 needs_met_msg: '提醒：您的营养需求已达标！当前食材已足够计算均衡餐食。',
+                toast_limit_reached: '营养需求已达标！无需再添加更多食材（如需替换请先移除一项）。',
+                gate_msg: '尚未达到目标营养阈值。请选择“推荐平衡菜篮”补充，或直接忽略并按现有食材计算：',
+                btn_gate_rec: '补充推荐菜篮',
+                btn_gate_ignore: '忽略并计算',
                 rec_banner_t: '多样化营养平衡建议（可自由勾选）',
                 rec_added_msg: '点击选择您想加入厨房的补充食材（目标 {kcal} kcal）：',
                 rec_sufficient: '目标已达成！您当前的食材已足够多样且营养均衡。',
@@ -757,6 +786,10 @@
                 btn_rec: 'Рекомендуемая корзина',
                 btn_rec_done: 'Норма достигнута ✓',
                 needs_met_msg: 'Напоминание: Ваши потребности достигнуты! Выбранных продуктов достаточно для расчёта.',
+                toast_limit_reached: 'Норма достигнута! Больше добавлять продукты не нужно (удалите продукт для замены).',
+                gate_msg: 'Целевой порог ещё не достигнут. Дополните корзину рекомендациями или проигнорируйте для расчёта из текущих продуктов:',
+                btn_gate_rec: 'Дополнить корзину',
+                btn_gate_ignore: 'Игнорировать и рассчитать',
                 rec_banner_t: 'Разнообразные продукты для баланса (выбор по желанию)',
                 rec_added_msg: 'Нажмите на нужные продукты, чтобы добавить их на кухню ({kcal} ккал):',
                 rec_sufficient: 'Цель достигнута! Ваша корзина сбалансирована для 3 приёмов пищи.',
@@ -836,6 +869,10 @@
                 btn_rec: 'סל מומלץ',
                 btn_rec_done: 'הצרכים הושגו ✓',
                 needs_met_msg: 'תזכורת: הצרכים שלך הושגו! המצרכים שנבחרו מספיקים לחישוב ארוחות מאוזנות.',
+                toast_limit_reached: 'הסף הושג! אין צורך להוסיף מצרכים נוספים (הסר מצרך אם ברצונך להחליפו).',
+                gate_msg: 'הסף התזונתי טרם הושג. השלם באמצעות הסל המומלץ או התעלם כדי לחשב עם המצרכים הקיימים:',
+                btn_gate_rec: 'השלם מהסל',
+                btn_gate_ignore: 'התעלם וחשב',
                 rec_banner_t: 'הצעות מגוונות לאיזון (ניתן לבחירה חופשית)',
                 rec_added_msg: 'לחץ על המצרכים הרצויים כדי להוסיף אותם למטבח שלך ({kcal} קלוריות):',
                 rec_sufficient: 'היעד הושג! הסל שלך מאוזן ומלא עבור 3 הארוחות.',
@@ -928,6 +965,7 @@
                 'step1-lbl': 'step1', 'step2-lbl': 'step2', 'step3-lbl': 'step3',
                 'nav-profile-m': 'nav_prof', 'nav-kitchen-m': 'nav_kit', 'nav-diet-m': 'nav_diet', 'nav-history-m': 'nav_hist',
                 'prof-title': 'prof_title', 'prof-sub': 'prof_sub',
+                'step3-gate-msg': 'gate_msg', 'btn-gate-rec': 'btn_gate_rec', 'btn-gate-ignore': 'btn_gate_ignore',
                 'rec-basket-title': 'rec_banner_t', 'rec-optional-lbl': 'rec_optional',
                 'diet-deficit-title': 'deficit_title', 'btn-fix-deficit-lbl': 'btn_fix_deficit',
                 'btn-add-ing-lbl': 'btn_add',
@@ -970,6 +1008,10 @@
 
         // Navigation entre les 4 onglets
         window.switchTab = function(tabName) {
+            if (tabName === 'diet' && state.activeTab !== 'diet') {
+                generateDietPlan(false, false);
+                return;
+            }
             if (tabName !== 'kitchen') stopLiveCamera(false);
             state.activeTab = tabName;
             document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
@@ -1126,6 +1168,10 @@
 
         // Ouverture rapide du flux caméra WebRTC avec repli universel Android
         window.openSmartCamera = async function() {
+            if (!getBasketDeficitInfo().isInsufficient) {
+                showToast(t('toast_limit_reached'));
+                return;
+            }
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
                 document.getElementById('camera-input').click();
                 return;
@@ -1241,6 +1287,11 @@
         }
 
         window.handleKitchenPhoto = async function(event) {
+            if (!getBasketDeficitInfo().isInsufficient) {
+                showToast(t('toast_limit_reached'));
+                event.target.value = '';
+                return;
+            }
             const files = Array.from(event.target.files || []);
             if (files.length === 0) return;
             stopLiveCamera(false);
@@ -1269,6 +1320,10 @@
         };
 
         window.analyzeUploadedPhotos = async function() {
+            if (!getBasketDeficitInfo().isInsufficient) {
+                showToast(t('toast_limit_reached'));
+                return;
+            }
             if (!state.uploadedPhotos || state.uploadedPhotos.length === 0) {
                 showToast(t('toast_no_photo'));
                 return;
@@ -1286,6 +1341,7 @@
                 if (res.ok) {
                     aiConnected = true;
                     res.items.forEach(item => {
+                        if (!getBasketDeficitInfo().isInsufficient) return;
                         if (!state.ingredients.some(i => i.toLowerCase() === item.toLowerCase())) {
                             state.ingredients.push(item);
                             state.recommendedItems = state.recommendedItems.filter(i => i.toLowerCase() !== item.toLowerCase());
@@ -1496,6 +1552,10 @@
                 state.ingredients.splice(existingIdx, 1);
                 state.recommendedItems = state.recommendedItems.filter(i => i.toLowerCase() !== cleanName.toLowerCase());
             } else {
+                if (!getBasketDeficitInfo().isInsufficient) {
+                    showToast(t('toast_limit_reached'));
+                    return;
+                }
                 state.ingredients.push(cleanName);
                 if (!state.recommendedItems.includes(cleanName)) {
                     state.recommendedItems.push(cleanName);
@@ -1553,10 +1613,17 @@
             const rawText = inp.value.trim();
             if (!rawText) return;
 
+            if (!getBasketDeficitInfo().isInsufficient) {
+                inp.value = '';
+                showToast(t('toast_limit_reached'));
+                return;
+            }
+
             const parts = rawText.split('.').map(s => s.trim()).filter(Boolean);
             let addedCount = 0;
 
             parts.forEach(part => {
+                if (!getBasketDeficitInfo().isInsufficient) return;
                 const formatted = part.charAt(0).toUpperCase() + part.slice(1);
                 if (!state.ingredients.some(i => i.toLowerCase() === formatted.toLowerCase())) {
                     state.ingredients.push(formatted);
@@ -1574,29 +1641,41 @@
         };
 
         // Génération des repas (Journée complète 3 repas OU Repas particulier sélectionné) à partir de la cuisine
-        window.generateDietPlan = function(silent = false) {
+        window.generateDietPlan = function(silent = false, bypassGate = false) {
             if (state.ingredients.length === 0) {
                 showToast(t('toast_empty_ing'));
                 switchTab('kitchen');
                 return;
             }
 
+            const deficitCheck = getBasketDeficitInfo();
+            const gateBox = document.getElementById('step3-gate-box');
+            if (!silent && !bypassGate && deficitCheck.isInsufficient) {
+                if (state.activeTab !== 'kitchen') switchTab('kitchen');
+                if (gateBox) {
+                    gateBox.classList.remove('hidden');
+                    gateBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return;
+            }
+            if (gateBox) gateBox.classList.add('hidden');
+
             const modeSel = document.getElementById('meal-mode-select');
             const mode = (modeSel && modeSel.value) || state.mealMode || 'all';
             state.mealMode = mode;
+            const dSel = document.getElementById('diet-quick-mode');
+            if (dSel) dSel.value = mode;
 
-            const fullDayKcal = state.profile.fullDayKcal || state.profile.kcal;
-            const k1 = Math.round(fullDayKcal * 0.25);
-            const k2 = Math.round(fullDayKcal * 0.45);
-            const k3 = fullDayKcal - k1 - k2;
-            const k4 = Math.round(fullDayKcal * 0.15);
+            const fullKcal = state.profile.fullDayKcal || state.profile.kcal;
+            const k1 = Math.round(fullKcal * 0.25);
+            const k2 = Math.round(fullKcal * 0.45);
+            const k3 = Math.max(250, fullKcal - k1 - k2);
+            const k4 = Math.max(150, Math.round(fullKcal * 0.15));
 
             const items = [...state.ingredients];
             const pick = (offset, count) => {
                 const res = [];
-                for (let i = 0; i < count; i++) {
-                    res.push(items[(offset + i) % items.length]);
-                }
+                for (let i = 0; i < count; i++) res.push(items[(offset + i) % items.length]);
                 return [...new Set(res)];
             };
 

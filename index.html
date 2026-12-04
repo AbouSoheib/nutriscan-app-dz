@@ -153,6 +153,21 @@
                             </select>
                         </div>
                     </div>
+
+                    <!-- Mode de calcul des repas positionné dès l'étape 1 : Mes Besoins -->
+                    <div class="pt-1">
+                        <label for="meal-mode-select" id="lbl-meal-mode" class="block text-[11px] font-extrabold text-sky-950 mb-1 flex items-center gap-1.5">
+                            <i class="ph-bold ph-fork-knife text-orange-500 text-sm"></i>
+                            <span>Mode de calcul des repas :</span>
+                        </label>
+                        <select id="meal-mode-select" onchange="updateMealModeLabel(); calculateNeeds();" class="w-full rounded-xl border border-sky-300 bg-sky-50/70 px-3 py-2.5 text-xs font-extrabold text-sky-950 focus:outline-none focus:border-orange-500">
+                            <option value="all" id="opt-mode-all">Journée complète (3 repas)</option>
+                            <option value="breakfast" id="opt-mode-bf">Petit-déjeuner uniquement (25%)</option>
+                            <option value="lunch" id="opt-mode-lu">Déjeuner / Repas du jour uniquement (45%)</option>
+                            <option value="dinner" id="opt-mode-di">Dîner uniquement (30%)</option>
+                            <option value="snack" id="opt-mode-sn">Collation / Pré-entraînement (15%)</option>
+                        </select>
+                    </div>
                 </div>
 
                 <!-- Carte Résultat Énergétique (Bleu Océan & Orange) -->
@@ -306,26 +321,41 @@
                                     <span id="gauge-pct-badge" class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 text-xs font-black">0%</span>
                                 </div>
                             </div>
-                            <!-- Barre de progression nette -->
-                            <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden p-0.5 border border-slate-300">
-                                <div id="gauge-progress-bar" class="h-full rounded-full bg-gradient-to-r from-orange-500 via-amber-500 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
+                            <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
+                                <div id="gauge-progress-bar" class="h-full bg-gradient-to-r from-orange-500 via-amber-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
                             </div>
-                            <!-- Indicateurs dynamiques des 4 familles nutritionnelles -->
-                            <div class="grid grid-cols-4 gap-1.5 pt-0.5 text-[11px] font-extrabold text-center">
-                                <div id="fam-prot" class="px-1.5 py-1.5 rounded-lg bg-white text-slate-600 border border-slate-200 transition-all">Protéines</div>
-                                <div id="fam-carb" class="px-1.5 py-1.5 rounded-lg bg-white text-slate-600 border border-slate-200 transition-all">Féculents</div>
-                                <div id="fam-veg" class="px-1.5 py-1.5 rounded-lg bg-white text-slate-600 border border-slate-200 transition-all">Légumes</div>
-                                <div id="fam-fat" class="px-1.5 py-1.5 rounded-lg bg-white text-slate-600 border border-slate-200 transition-all">Bons lipides</div>
+                            <div class="grid grid-cols-4 gap-1.5 text-center text-[11px] font-bold">
+                                <span id="fam-prot" class="px-1.5 py-1.5 rounded-lg bg-white text-slate-600 border border-slate-200">Protéines</span>
+                                <span id="fam-carb" class="px-1.5 py-1.5 rounded-lg bg-white text-slate-600 border border-slate-200">Féculents</span>
+                                <span id="fam-veg" class="px-1.5 py-1.5 rounded-lg bg-white text-slate-600 border border-slate-200">Légumes</span>
+                                <span id="fam-fat" class="px-1.5 py-1.5 rounded-lg bg-white text-slate-600 border border-slate-200">Bons lipides</span>
+                            </div>
+                            <!-- Message de rappel automatique lorsque les aliments de la photo/cuisine atteignent le seuil -->
+                            <div id="needs-met-reminder" class="hidden rounded-xl bg-emerald-600 text-white px-3 py-2 text-xs font-extrabold flex items-center gap-2 shadow-2xs">
+                                <i class="ph-fill ph-check-circle text-amber-300 text-base shrink-0"></i>
+                                <span id="needs-met-text">Rappel : Vos besoins sont atteints avec vos aliments disponibles !</span>
                             </div>
                         </div>
 
-                        <!-- Ajout manuel d'un ou plusieurs aliments séparés par un point "." -->
-                        <form onsubmit="addManualIngredient(event)" class="flex gap-2">
-                            <input type="text" id="manual-ing-input" placeholder="Ex: Œufs. Poulet. Riz. Tomates. Huile d'olive" class="flex-1 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold focus:outline-none focus:border-sky-600">
-                            <button type="submit" class="px-4 py-2.5 rounded-2xl bg-sky-900 hover:bg-sky-800 text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0">
-                                <i class="ph-bold ph-plus"></i> <span id="btn-add-ing-lbl">Ajouter</span>
-                            </button>
-                        </form>
+                        <!-- Ajout manuel d'un ou plusieurs aliments séparés par un point "." + Bouton Panier Recommandé conditionnel -->
+                        <div class="space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span id="ing-section-title" class="text-xs font-black text-sky-950 flex items-center gap-1.5">
+                                    <i class="ph-bold ph-basket text-orange-500 text-base"></i>
+                                    <span>Aliments Disponibles en Cuisine</span>
+                                </span>
+                                <button type="button" id="btn-rec-basket" onclick="generateRecommendedBasket()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-2xs transition-all active:scale-95">
+                                    <i class="ph-bold ph-sparkle text-amber-300"></i>
+                                    <span id="btn-rec-basket-lbl">Panier recommandé</span>
+                                </button>
+                            </div>
+                            <form onsubmit="addManualIngredient(event)" class="flex gap-2">
+                                <input type="text" id="manual-ing-input" placeholder="Ex: Œufs. Poulet. Riz. Tomates. Huile d'olive" class="flex-1 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold focus:outline-none focus:border-sky-600">
+                                <button type="submit" class="px-4 py-2.5 rounded-2xl bg-sky-900 hover:bg-sky-800 text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0">
+                                    <i class="ph-bold ph-plus"></i> <span id="btn-add-ing-lbl">Ajouter</span>
+                                </button>
+                            </form>
+                        </div>
 
                         <!-- Encadré explicatif du Panier Recommandé (varié, sélectionnable & non obligatoire) -->
                         <div id="rec-basket-banner" class="hidden rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-xs text-emerald-950 space-y-3">
@@ -347,23 +377,8 @@
                         <div id="ingredients-container" class="flex flex-wrap gap-2 min-h-[76px] p-3 rounded-2xl bg-slate-50 border border-slate-200/70"></div>
                     </div>
 
-                    <!-- Sélecteur du type de calcul : Journée complète (3 repas) ou Repas particulier -->
-                    <div class="pt-1 space-y-2.5">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-sky-50/80 border border-sky-200/80 rounded-2xl p-3">
-                            <label for="meal-mode-select" id="lbl-meal-mode" class="text-xs font-extrabold text-sky-950 flex items-center gap-1.5">
-                                <i class="ph-bold ph-fork-knife text-orange-500 text-base"></i>
-                                <span>Mode de calcul des repas :</span>
-                            </label>
-                            <select id="meal-mode-select" onchange="updateMealModeLabel()" class="rounded-xl border border-sky-300 bg-white px-3 py-2 text-xs font-extrabold text-sky-950 focus:outline-none focus:border-orange-500">
-                                <option value="all" id="opt-mode-all">Journée complète (3 repas)</option>
-                                <option value="breakfast" id="opt-mode-bf">Petit-déjeuner uniquement (25%)</option>
-                                <option value="lunch" id="opt-mode-lu">Déjeuner / Repas du jour uniquement (45%)</option>
-                                <option value="dinner" id="opt-mode-di">Dîner uniquement (30%)</option>
-                                <option value="snack" id="opt-mode-sn">Collation / Pré-entraînement (15%)</option>
-                            </select>
-                        </div>
-
-                        <!-- Bouton Étape 3 : Composer le(s) repas -->
+                    <!-- Bouton Étape 3 : Composer le(s) repas -->
+                    <div class="pt-1">
                         <button onclick="generateDietPlan()" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black text-sm shadow-lg shadow-orange-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.99]">
                             <i class="ph-bold ph-cooking-pot text-lg"></i>
                             <span id="btn-generate-meals">Étape 3 : Composer mes 3 repas du jour</span>
@@ -503,6 +518,8 @@
                 gauge_title: 'Équilibre & Atteinte de l’objectif',
                 fam_prot: 'Protéines', fam_carb: 'Féculents', fam_veg: 'Légumes', fam_fat: 'Bons lipides',
                 btn_rec: 'Panier recommandé',
+                btn_rec_done: 'Besoins atteints ✓',
+                needs_met_msg: 'Rappel : Vos besoins sont atteints ! Votre panier suffit pour calculer vos repas équilibrés.',
                 rec_banner_t: 'Suggestions variées d’équilibre (Sélectionnez au choix)',
                 rec_added_msg: 'Cliquez sur les aliments souhaités pour les ajouter à votre cuisine ({kcal} kcal) :',
                 rec_sufficient: 'Objectif atteint ! Votre panier est complet et équilibré pour vos 3 repas.',
@@ -580,6 +597,8 @@
                 gauge_title: 'مؤشر التوازن وتحقيق الهدف',
                 fam_prot: 'بروتينات', fam_carb: 'نشويات', fam_veg: 'خضروات', fam_fat: 'دهون صحية',
                 btn_rec: 'السلة الموصى بها',
+                btn_rec_done: 'تم تحقيق الاحتياجات ✓',
+                needs_met_msg: 'تذكير: تم تحقيق احتياجاتك! الأطعمة المختارة كافية لحساب وجباتك المتوازنة.',
                 rec_banner_t: 'اقتراحات متنوعة للتوازن (اختر ما يناسبك)',
                 rec_added_msg: 'اضغط على الأطعمة التي ترغب في إضافتها لمطبخك ({kcal} سعرة):',
                 rec_sufficient: 'تم تحقيق الهدف! سلتك متوازنة وكافية لوجباتك الثلاث.',
@@ -657,6 +676,8 @@
                 gauge_title: '营养均衡与目标达成度',
                 fam_prot: '蛋白质', fam_carb: '主食碳水', fam_veg: '新鲜蔬菜', fam_fat: '健康脂肪',
                 btn_rec: '推荐平衡菜篮',
+                btn_rec_done: '需求已达标 ✓',
+                needs_met_msg: '提醒：您的营养需求已达标！当前食材已足够计算均衡餐食。',
                 rec_banner_t: '多样化营养平衡建议（可自由勾选）',
                 rec_added_msg: '点击选择您想加入厨房的补充食材（目标 {kcal} kcal）：',
                 rec_sufficient: '目标已达成！您当前的食材已足够多样且营养均衡。',
@@ -734,6 +755,8 @@
                 gauge_title: 'Баланс и достижение цели',
                 fam_prot: 'Белки', fam_carb: 'Гарниры', fam_veg: 'Овощи', fam_fat: 'Полезные жиры',
                 btn_rec: 'Рекомендуемая корзина',
+                btn_rec_done: 'Норма достигнута ✓',
+                needs_met_msg: 'Напоминание: Ваши потребности достигнуты! Выбранных продуктов достаточно для расчёта.',
                 rec_banner_t: 'Разнообразные продукты для баланса (выбор по желанию)',
                 rec_added_msg: 'Нажмите на нужные продукты, чтобы добавить их на кухню ({kcal} ккал):',
                 rec_sufficient: 'Цель достигнута! Ваша корзина сбалансирована для 3 приёмов пищи.',
@@ -811,6 +834,8 @@
                 gauge_title: 'איזון והשגת היעד בזמן אמת',
                 fam_prot: 'חלבונים', fam_carb: 'פחמימות', fam_veg: 'ירקות', fam_fat: 'שומן בריא',
                 btn_rec: 'סל מומלץ',
+                btn_rec_done: 'הצרכים הושגו ✓',
+                needs_met_msg: 'תזכורת: הצרכים שלך הושגו! המצרכים שנבחרו מספיקים לחישוב ארוחות מאוזנות.',
                 rec_banner_t: 'הצעות מגוונות לאיזון (ניתן לבחירה חופשית)',
                 rec_added_msg: 'לחץ על המצרכים הרצויים כדי להוסיף אותם למטבח שלך ({kcal} קלוריות):',
                 rec_sufficient: 'היעד הושג! הסל שלך מאוזן ומלא עבור 3 הארוחות.',
@@ -918,6 +943,10 @@
 
             const lblMode = document.querySelector('#lbl-meal-mode span');
             if (lblMode) lblMode.textContent = t('lbl_meal_mode');
+            const ingTitleEl = document.querySelector('#ing-section-title span');
+            if (ingTitleEl) ingTitleEl.textContent = t('ing_title');
+            const recBtnEl = document.getElementById('btn-rec-basket-lbl');
+            if (recBtnEl) recBtnEl.textContent = t('btn_rec');
             ['all', 'bf', 'lu', 'di', 'sn'].forEach(code => {
                 const key = `mode_${code}`;
                 const o1 = document.getElementById(`opt-mode-${code}`);
@@ -935,129 +964,28 @@
 
             calculateNeeds();
             renderIngredients();
-            if (!document.getElementById('rec-basket-banner').classList.contains('hidden')) {
-                generateRecommendedBasket();
-            }
+            syncRecommendedBannerRealtime();
             if (state.lastPlan) generateDietPlan(true);
-            renderHistory();
         };
 
-        // Canvas hors-écran unique réutilisable (réduit l'empreinte mémoire et accélère l'analyse)
-        const _sharedCanvas = document.createElement('canvas');
-        const _sharedCtx = _sharedCanvas.getContext('2d', { willReadFrequently: true });
-
-        window.toggleApiKeyBox = function() {
-            const box = document.getElementById('api-key-box');
-            box.classList.toggle('hidden');
-            const inp = document.getElementById('gemini-key-input');
-            inp.value = localStorage.getItem('nutriscan_gemini_key') || '';
-        };
-
-        window.saveUserGeminiKey = function() {
-            const val = document.getElementById('gemini-key-input').value.trim();
-            if (val) {
-                localStorage.setItem('nutriscan_gemini_key', val);
-                document.getElementById('ai-status-dot').className = 'w-2 h-2 rounded-full bg-emerald-500';
-                showToast('Clé IA Vision enregistrée !');
-            } else {
-                localStorage.removeItem('nutriscan_gemini_key');
-                document.getElementById('ai-status-dot').className = 'w-2 h-2 rounded-full bg-amber-500';
-            }
-            document.getElementById('api-key-box').classList.add('hidden');
-        };
-
-        // Appel Gemini Vision (gemini-3-flash-preview) pour reconnaître fidèlement 1 ou plusieurs aliments réels sur une photo
-        async function detectFoodsWithGeminiVision(dataUrl) {
-            const base64Data = dataUrl.split(',')[1];
-            if (!base64Data) return { ok: false, items: [] };
-
-            const langNames = { fr: 'French', ar: 'Arabic', zh: 'Chinese', ru: 'Russian', he: 'Hebrew' };
-            const targetLang = langNames[state.lang] || 'French';
-            const apiKey = localStorage.getItem('nutriscan_gemini_key') || "";
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-            const prompt = `Look carefully at this image. List ONLY the exact, real food items or ingredients clearly visible in this photo (whether 1 single item or multiple items together). Never guess or invent foods that are not clearly seen. Translate each food name into ${targetLang}. Return ONLY a JSON array of strings.`;
-
-            const payload = {
-                contents: [{
-                    role: 'user',
-                    parts: [
-                        { text: prompt },
-                        { inlineData: { mimeType: 'image/jpeg', data: base64Data } }
-                    ]
-                }],
-                generationConfig: {
-                    responseMimeType: 'application/json',
-                    responseSchema: {
-                        type: 'ARRAY',
-                        items: { type: 'STRING' }
-                    }
-                }
-            };
-
-            const delays = [800, 1600];
-            for (let attempt = 0; attempt <= delays.length; attempt++) {
-                try {
-                    const controller = new AbortController();
-                    const timeoutId = setTimeout(() => controller.abort(), 14000);
-                    const res = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload),
-                        signal: controller.signal
-                    });
-                    clearTimeout(timeoutId);
-
-                    if (!res.ok) {
-                        if (attempt < delays.length && (res.status === 429 || res.status >= 500)) {
-                            await new Promise(r => setTimeout(r, delays[attempt]));
-                            continue;
-                        }
-                        return { ok: false, items: [] };
-                    }
-
-                    const json = await res.json();
-                    const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (!rawText) return { ok: false, items: [] };
-                    const parsed = JSON.parse(rawText);
-                    if (Array.isArray(parsed)) {
-                        const clean = [...new Set(parsed.map(s => String(s).trim()).filter(Boolean))].slice(0, 18);
-                        return { ok: true, items: clean };
-                    }
-                    return { ok: false, items: [] };
-                } catch (e) {
-                    if (attempt < delays.length) {
-                        await new Promise(r => setTimeout(r, delays[attempt]));
-                    } else {
-                        return { ok: false, items: [] };
-                    }
-                }
-            }
-            return { ok: false, items: [] };
-        }
-
-        async function extractFoodsFromImage(dataUrl) {
-            return await detectFoodsWithGeminiVision(dataUrl);
-        }
-
-        // Navigation entre onglets
+        // Navigation entre les 4 onglets
         window.switchTab = function(tabName) {
             if (tabName !== 'kitchen') stopLiveCamera(false);
             state.activeTab = tabName;
             document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
-            const target = document.getElementById(`tab-${tabName}`);
-            if (target) target.classList.remove('hidden');
+            const activeSec = document.getElementById(`tab-${tabName}`);
+            if (activeSec) activeSec.classList.remove('hidden');
 
             document.querySelectorAll('.nav-btn').forEach(btn => {
-                const active = btn.dataset.tab === tabName;
-                btn.className = active
+                const isAct = btn.dataset.tab === tabName;
+                btn.className = isAct
                     ? 'nav-btn py-2.5 px-4 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 bg-sky-900 text-white shadow-sm transition-all'
                     : 'nav-btn py-2.5 px-4 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100 transition-all';
             });
 
             document.querySelectorAll('.nav-btn-m').forEach(btn => {
-                const active = btn.dataset.tab === tabName;
-                btn.className = active
+                const isAct = btn.dataset.tab === tabName;
+                btn.className = isAct
                     ? 'nav-btn-m flex flex-col items-center justify-center py-1.5 rounded-xl text-orange-600 font-extrabold'
                     : 'nav-btn-m flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 font-bold';
             });
@@ -1071,39 +999,132 @@
             });
         };
 
-        // Calcul des besoins énergétiques (Mifflin-St Jeor)
+        // Calcul scientifique des besoins (Mifflin-St Jeor + mode repas choisi)
         window.calculateNeeds = function() {
             const gender = document.getElementById('inp-gender').value;
-            const age = parseFloat(document.getElementById('inp-age').value) || 30;
-            const weight = parseFloat(document.getElementById('inp-weight').value) || 70;
-            const height = parseFloat(document.getElementById('inp-height').value) || 170;
-            const activity = parseFloat(document.getElementById('inp-activity').value) || 1.375;
+            const age = Math.max(14, Math.min(100, Number(document.getElementById('inp-age').value) || 30));
+            const weight = Math.max(35, Math.min(250, Number(document.getElementById('inp-weight').value) || 70));
+            const height = Math.max(120, Math.min(230, Number(document.getElementById('inp-height').value) || 170));
+            const activity = Number(document.getElementById('inp-activity').value) || 1.375;
             const goal = document.getElementById('inp-goal').value;
 
             let bmr = (10 * weight) + (6.25 * height) - (5 * age) + (gender === 'male' ? 5 : -161);
-            let tdee = Math.round(bmr * activity);
-            if (goal === 'lose') tdee -= 450;
-            if (goal === 'gain') tdee += 350;
-            if (goal === 'diabetic') tdee -= 150;
-            tdee = Math.max(1200, tdee);
+            let tdee = bmr * activity;
 
-            const prot = Math.round((tdee * 0.25) / 4);
-            const carb = Math.round((tdee * (goal === 'diabetic' ? 0.35 : 0.45)) / 4);
-            const fat = Math.round((tdee * (goal === 'diabetic' ? 0.40 : 0.30)) / 9);
+            if (goal === 'lose') tdee -= 450;
+            else if (goal === 'gain') tdee += 350;
+            else if (goal === 'diabetic') tdee -= 150;
+
+            const fullDayKcal = Math.max(1200, Math.round(tdee));
+            const modeSel = document.getElementById('meal-mode-select');
+            const mode = (modeSel && modeSel.value) || 'all';
+            state.mealMode = mode;
+
+            const modeRatio = { all: 1, breakfast: 0.25, lunch: 0.45, dinner: 0.30, snack: 0.15 }[mode] || 1;
+            const kcal = Math.max(200, Math.round(fullDayKcal * modeRatio));
+
+            const protRatio = goal === 'gain' ? 0.28 : (goal === 'diabetic' ? 0.30 : 0.25);
+            const carbRatio = goal === 'diabetic' ? 0.35 : 0.45;
+            const fatRatio = 1 - protRatio - carbRatio;
+
+            const prot = Math.round((kcal * protRatio) / 4);
+            const carb = Math.round((kcal * carbRatio) / 4);
+            const fat = Math.round((kcal * fatRatio) / 9);
             const bmi = (weight / Math.pow(height / 100, 2)).toFixed(1);
 
-            state.profile = { kcal: tdee, prot, carb, fat, goal, bmi };
-            document.getElementById('res-kcal').textContent = tdee;
+            state.profile = { kcal, fullDayKcal, prot, carb, fat, goal, bmi };
+
+            document.getElementById('res-kcal').textContent = kcal;
             document.getElementById('res-prot').textContent = `${prot} g`;
             document.getElementById('res-carb').textContent = `${carb} g`;
             document.getElementById('res-fat').textContent = `${fat} g`;
             document.getElementById('res-bmi-text').textContent = `IMC : ${bmi}`;
-            document.getElementById('kitchen-link-info').textContent = t('kit_link').replace('{kcal}', tdee);
+            document.getElementById('kitchen-link-info').textContent = t('kit_link').replace('{kcal}', kcal);
+
+            const goalLabels = { lose: t('goal_lose'), maintain: t('goal_maint'), gain: t('goal_gain'), diabetic: t('goal_diab') };
+            document.getElementById('kitchen-goal-pill').textContent = (goalLabels[goal] || '').split('(')[0].trim();
             updateGoalProgressDashboard();
-            syncRecommendedBannerRealtime();
         };
 
-        // Démarrage ultra-rapide de la caméra native (WebRTC) avec autofocus continu et repli universel
+        // Canvas partagé et configuration clé IA Gemini Vision
+        const _sharedCanvas = document.createElement('canvas');
+        const _sharedCtx = _sharedCanvas.getContext('2d', { willReadFrequently: true });
+
+        window.toggleApiKeyBox = function() {
+            const box = document.getElementById('api-key-box');
+            if (!box) return;
+            box.classList.toggle('hidden');
+            const saved = localStorage.getItem('nutriscan_gemini_key') || '';
+            const inp = document.getElementById('gemini-key-input');
+            if (inp && saved) inp.value = saved;
+        };
+
+        window.saveUserGeminiKey = function() {
+            const inp = document.getElementById('gemini-key-input');
+            const val = (inp && inp.value || '').trim();
+            if (!val) {
+                localStorage.removeItem('nutriscan_gemini_key');
+                document.getElementById('ai-status-dot').className = 'w-2 h-2 rounded-full bg-amber-500';
+                return;
+            }
+            localStorage.setItem('nutriscan_gemini_key', val);
+            document.getElementById('ai-status-dot').className = 'w-2 h-2 rounded-full bg-emerald-500';
+            document.getElementById('api-key-box').classList.add('hidden');
+            showToast('Clé IA Vision enregistrée !');
+        };
+
+        // Reconnaissance visuelle réelle via Gemini Vision (1 aliment ou groupe d'aliments)
+        async function extractFoodsFromImage(dataUrl) {
+            const apiKey = (localStorage.getItem('nutriscan_gemini_key') || '').trim();
+            if (!apiKey) return { ok: false, reason: 'NO_KEY', items: [] };
+
+            const base64Data = dataUrl.split(',')[1];
+            if (!base64Data) return { ok: false, reason: 'BAD_IMG', items: [] };
+
+            const langNames = { fr: 'French', ar: 'Arabic', zh: 'Chinese', ru: 'Russian', he: 'Hebrew' };
+            const targetLang = langNames[state.lang] || 'French';
+            const prompt = `Identify every distinct edible food item visible in this image (whether a single ingredient or multiple ingredients together). Return ONLY a valid JSON array of concise ingredient names in ${targetLang} (e.g. ["Tomates", "Œufs"]). If no food is visible, return [].`;
+
+            const models = ['gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+            let lastErrorMsg = '';
+
+            for (const model of models) {
+                try {
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{
+                                parts: [
+                                    { text: prompt },
+                                    { inlineData: { mimeType: 'image/jpeg', data: base64Data } }
+                                ]
+                            }]
+                        })
+                    });
+                    if (!res.ok) {
+                        const errJson = await res.json().catch(() => ({}));
+                        lastErrorMsg = errJson?.error?.message || `HTTP ${res.status}`;
+                        continue;
+                    }
+                    const data = await res.json();
+                    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+                    const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+                    const jsonMatch = cleaned.match(/\[[\s\S]*\]/);
+                    const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleaned);
+                    const items = Array.isArray(parsed)
+                        ? parsed.map(s => String(s).trim()).filter(Boolean)
+                        : [];
+                    return { ok: true, items };
+                } catch (err) {
+                    lastErrorMsg = err.message || 'Erreur réseau';
+                }
+            }
+            return { ok: false, reason: 'API_ERROR', errorDetail: lastErrorMsg, items: [] };
+        }
+
+        // Ouverture rapide du flux caméra WebRTC avec repli universel Android
         window.openSmartCamera = async function() {
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
                 document.getElementById('camera-input').click();
@@ -1112,42 +1133,26 @@
             try {
                 stopLiveCamera(false);
                 const stream = await navigator.mediaDevices.getUserMedia({
-                    audio: false,
                     video: {
                         facingMode: { ideal: 'environment' },
-                        width: { ideal: 1280, max: 1920 },
-                        height: { ideal: 720, max: 1080 }
-                    }
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    },
+                    audio: false
                 });
                 state.liveStream = stream;
-                state.torchOn = false;
-
                 const video = document.getElementById('camera-live-video');
                 video.srcObject = stream;
-                await video.play();
-
                 video.classList.remove('hidden');
                 document.getElementById('kitchen-preview-img').classList.add('hidden');
                 document.getElementById('cam-placeholder').classList.add('hidden');
                 document.getElementById('live-cam-controls').classList.remove('hidden');
 
-                // Optimisation matérielle : autofocus continu, exposition auto et détection de torche/flash
                 const track = stream.getVideoTracks()[0];
-                if (track && typeof track.getCapabilities === 'function') {
-                    const caps = track.getCapabilities();
-                    const advanced = [];
-                    if (caps.focusMode && caps.focusMode.includes('continuous')) advanced.push({ focusMode: 'continuous' });
-                    if (caps.exposureMode && caps.exposureMode.includes('continuous')) advanced.push({ exposureMode: 'continuous' });
-                    if (caps.whiteBalanceMode && caps.whiteBalanceMode.includes('continuous')) advanced.push({ whiteBalanceMode: 'continuous' });
-                    if (advanced.length > 0) {
-                        track.applyConstraints({ advanced }).catch(() => {});
-                    }
-                    const torchBtn = document.getElementById('btn-toggle-torch');
-                    if (caps.torch) torchBtn.classList.remove('hidden');
-                    else torchBtn.classList.add('hidden');
-                }
+                const caps = track && track.getCapabilities ? track.getCapabilities() : {};
+                const torchBtn = document.getElementById('btn-toggle-torch');
+                if (torchBtn) torchBtn.classList.toggle('hidden', !caps.torch);
             } catch (err) {
-                // Repli automatique instantané vers l'appareil photo natif Android si permission bloquée ou WebView
                 document.getElementById('camera-input').click();
             }
         };
@@ -1274,6 +1279,7 @@
 
             let totalAdded = 0;
             let aiConnected = false;
+            let apiErrorDetail = '';
 
             for (const photo of state.uploadedPhotos) {
                 const res = await extractFoodsFromImage(photo.dataUrl);
@@ -1286,21 +1292,31 @@
                             totalAdded++;
                         }
                     });
+                } else if (res.errorDetail) {
+                    apiErrorDetail = res.errorDetail;
                 }
             }
 
             overlay.classList.add('hidden');
 
             if (!aiConnected) {
-                // Ne jamais inventer de faux aliments sur Netlify sans clé IA : ouvrir la sélection rapide + champ clé
-                document.getElementById('api-key-box').classList.remove('hidden');
+                if (apiErrorDetail) {
+                    showToast(`Erreur IA : ${apiErrorDetail.slice(0, 75)}`);
+                } else {
+                    document.getElementById('api-key-box').classList.remove('hidden');
+                    showToast('Photo chargée ! Activez la clé IA (🔑) ou cochez un aliment.');
+                }
                 generateRecommendedBasket();
-                showToast('Photo chargée ! Cochez l’aliment ci-dessous ou activez la clé IA (🔑).');
                 return;
             }
 
             renderIngredients();
-            syncRecommendedBannerRealtime();
+            // Proposer automatiquement le panier recommandé si le seuil calorique n'est pas encore atteint après la photo
+            if (getBasketDeficitInfo().isInsufficient) {
+                generateRecommendedBasket();
+            } else {
+                syncRecommendedBannerRealtime();
+            }
             showToast(t('toast_photo_added').replace('{n}', totalAdded));
         };
 
@@ -1359,17 +1375,40 @@
 
             const { families, pct, coveredKcal } = evaluateBasketBalance();
             const targetKcal = state.profile.kcal;
+            const isMet = pct >= 85;
 
             bar.style.width = `${pct}%`;
             document.getElementById('gauge-kcal-lbl').textContent = `${coveredKcal} / ${targetKcal} kcal`;
 
             const badge = document.getElementById('gauge-pct-badge');
             badge.textContent = `${pct}%`;
-            badge.className = pct >= 85
+            badge.className = isMet
                 ? 'px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-black transition-all'
                 : pct >= 45
                     ? 'px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 text-xs font-black transition-all'
                     : 'px-2.5 py-0.5 rounded-lg bg-rose-100 text-rose-900 border border-rose-300 text-xs font-black transition-all';
+
+            // Afficher/masquer le rappel "Besoins atteints" et verrouiller/déverrouiller le bouton Panier recommandé
+            const reminderEl = document.getElementById('needs-met-reminder');
+            const reminderTxt = document.getElementById('needs-met-text');
+            const recBtn = document.getElementById('btn-rec-basket');
+            const recBtnLbl = document.getElementById('btn-rec-basket-lbl');
+
+            if (reminderEl && reminderTxt) {
+                reminderTxt.textContent = t('needs_met_msg');
+                reminderEl.classList.toggle('hidden', !isMet);
+            }
+
+            if (recBtn && recBtnLbl) {
+                recBtn.disabled = isMet;
+                if (isMet) {
+                    recBtn.className = 'px-3 py-1.5 rounded-xl bg-slate-200 text-slate-500 border border-slate-300 text-xs font-extrabold flex items-center gap-1.5 cursor-not-allowed opacity-85 transition-all';
+                    recBtnLbl.textContent = t('btn_rec_done');
+                } else {
+                    recBtn.className = 'px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-2xs transition-all active:scale-95';
+                    recBtnLbl.textContent = t('btn_rec');
+                }
+            }
 
             const map = { prot: 'fam-prot', carb: 'fam-carb', veg: 'fam-veg', fat: 'fam-fat' };
             Object.entries(map).forEach(([key, id]) => {
@@ -1439,13 +1478,16 @@
 
         function syncRecommendedBannerRealtime() {
             const banner = document.getElementById('rec-basket-banner');
-            if (!banner || banner.classList.contains('hidden')) return;
-            const desc = document.getElementById('rec-basket-desc');
+            if (!banner) return;
             const deficit = getBasketDeficitInfo();
+            if (!deficit.isInsufficient) {
+                banner.classList.add('hidden');
+                return;
+            }
+            if (banner.classList.contains('hidden')) return;
+            const desc = document.getElementById('rec-basket-desc');
             renderSelectablePool();
-            desc.textContent = deficit.isInsufficient
-                ? t('rec_added_msg').replace('{kcal}', state.profile.kcal)
-                : t('rec_sufficient');
+            desc.textContent = t('rec_added_msg').replace('{kcal}', state.profile.kcal);
         }
 
         window.toggleRecommendedItem = function(cleanName) {
@@ -1493,7 +1535,13 @@
         }
 
         window.generateRecommendedBasket = function() {
+            const deficit = getBasketDeficitInfo();
             const banner = document.getElementById('rec-basket-banner');
+            if (!deficit.isInsufficient) {
+                if (banner) banner.classList.add('hidden');
+                showToast(t('needs_met_msg'));
+                return;
+            }
             banner.classList.remove('hidden');
             syncRecommendedBannerRealtime();
         };
@@ -1537,11 +1585,11 @@
             const mode = (modeSel && modeSel.value) || state.mealMode || 'all';
             state.mealMode = mode;
 
-            const totalKcal = state.profile.kcal;
-            const k1 = Math.round(totalKcal * 0.25);
-            const k2 = Math.round(totalKcal * 0.45);
-            const k3 = totalKcal - k1 - k2;
-            const k4 = Math.round(totalKcal * 0.15);
+            const fullDayKcal = state.profile.fullDayKcal || state.profile.kcal;
+            const k1 = Math.round(fullDayKcal * 0.25);
+            const k2 = Math.round(fullDayKcal * 0.45);
+            const k3 = fullDayKcal - k1 - k2;
+            const k4 = Math.round(fullDayKcal * 0.15);
 
             const items = [...state.ingredients];
             const pick = (offset, count) => {

@@ -42,10 +42,10 @@
                     <p id="header-subtitle" class="text-[11px] text-sky-200 font-medium mt-0.5">Cuisine & Nutrition Intelligente</p>
                 </div>
             </div>
-
-            <!-- Sélecteur de Langues (5 Langues) -->
+            <!-- Sélecteur de Langues (6 Langues : FR, EN, AR, ZH, RU, HE) -->
             <div class="flex items-center gap-1 bg-sky-950/60 p-1 rounded-xl border border-sky-700/60">
                 <button onclick="setLanguage('fr')" data-lang="fr" class="lang-btn px-2 py-1 rounded-lg text-xs font-extrabold transition-all bg-orange-500 text-white">FR</button>
+                <button onclick="setLanguage('en')" data-lang="en" class="lang-btn px-2 py-1 rounded-lg text-xs font-extrabold transition-all text-sky-200 hover:text-white">EN</button>
                 <button onclick="setLanguage('ar')" data-lang="ar" class="lang-btn px-2 py-1 rounded-lg text-xs font-extrabold transition-all text-sky-200 hover:text-white">AR</button>
                 <button onclick="setLanguage('zh')" data-lang="zh" class="lang-btn px-2 py-1 rounded-lg text-xs font-extrabold transition-all text-sky-200 hover:text-white">中文</button>
                 <button onclick="setLanguage('ru')" data-lang="ru" class="lang-btn px-2 py-1 rounded-lg text-xs font-extrabold transition-all text-sky-200 hover:text-white">RU</button>
@@ -176,7 +176,7 @@
                         <span id="res-target-badge" class="inline-block px-3 py-1 rounded-full bg-orange-500/20 border border-orange-400/40 text-orange-300 text-[11px] font-extrabold uppercase tracking-wider">Seuil Énergétique Cible</span>
                         <div class="mt-3 flex items-baseline gap-2">
                             <span id="res-kcal" class="text-4xl sm:text-5xl font-black tracking-tight">2150</span>
-                            <span class="text-base font-bold text-orange-400">kcal / jour</span>
+                            <span id="res-kcal-unit" class="text-base font-bold text-orange-400">kcal / jour</span>
                         </div>
                         <p id="res-bmi-text" class="text-xs text-sky-200 mt-1">IMC : 24.8 — Poids santé équilibré</p>
                     </div>
@@ -243,7 +243,7 @@
                         <div id="api-key-box" class="hidden rounded-2xl bg-sky-50 border border-sky-200 p-3 space-y-2 text-xs">
                             <p class="font-extrabold text-sky-950 flex items-center gap-1.5">
                                 <i class="ph-fill ph-sparkle text-orange-500"></i>
-                                <span>Activer la reconnaissance photo IA réelle (Google AI Studio) :</span>
+                                <span id="api-key-title">Activer la reconnaissance photo IA réelle (Google AI Studio) :</span>
                             </p>
                             <div class="flex gap-1.5">
                                 <input type="password" id="gemini-key-input" placeholder="Collez votre clé AIzaSy..." class="flex-1 rounded-xl border border-sky-300 bg-white px-3 py-2 text-xs font-semibold focus:outline-none">
@@ -396,8 +396,9 @@
                                 </button>
                             </div>
                         </div>
-                        <button type="button" id="btn-step3-main" onclick="handleStep3ButtonClick()" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black text-sm shadow-lg shadow-orange-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.99]">
-                            <i class="ph-bold ph-cooking-pot text-lg"></i>
+
+                        <button type="button" onclick="handleStep3ButtonClick()" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-sky-900 to-cyan-800 hover:from-sky-800 hover:to-cyan-700 text-white font-black text-sm shadow-lg flex items-center justify-center gap-2 transition-all active:scale-[0.99]">
+                            <i class="ph-bold ph-magic-wand text-orange-400 text-lg"></i>
                             <span id="btn-generate-meals">Étape 3 : Composer mes 3 repas du jour</span>
                         </button>
                     </div>
@@ -405,71 +406,69 @@
             </div>
         </section>
 
-        <!-- ==================== ONGLET 3 : MES 3 REPAS DU JOUR ==================== -->
+        <!-- ==================== ONGLET 3 : MES 3 REPAS ==================== -->
         <section id="tab-diet" class="tab-section hidden space-y-5">
-            <!-- Bannière de résultat -->
-            <div class="bg-gradient-to-r from-sky-900 to-cyan-800 text-white rounded-3xl p-5 sm:p-6 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <span id="diet-res-badge" class="text-xs font-extrabold uppercase tracking-wider text-orange-300">Menu 100% basé sur votre cuisine</span>
-                    <h2 id="diet-res-title" class="text-xl sm:text-2xl font-black mt-1">Petit-déjeuner, Repas du jour & Dîner</h2>
-                    <p id="diet-advice-text" class="text-xs text-sky-100 mt-1"></p>
+                    <span id="diet-res-badge" class="inline-block px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-[11px] font-extrabold uppercase">Menu 100% basé sur votre cuisine</span>
+                    <h2 id="diet-res-title" class="text-lg sm:text-xl font-black text-sky-950 mt-1">Petit-déjeuner, Repas du jour & Dîner</h2>
+                    <p id="diet-advice-text" class="text-xs text-slate-600 mt-0.5"></p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2 shrink-0">
-                    <select id="diet-quick-mode" onchange="document.getElementById('meal-mode-select').value = this.value; updateMealModeLabel(); generateDietPlan(true);" class="px-3 py-2.5 rounded-2xl bg-sky-950/70 border border-sky-600 text-white text-xs font-extrabold focus:outline-none">
-                        <option value="all" id="dopt-mode-all">3 Repas (Journée)</option>
-                        <option value="breakfast" id="dopt-mode-bf">Petit-déjeuner seul</option>
-                        <option value="lunch" id="dopt-mode-lu">Déjeuner seul</option>
-                        <option value="dinner" id="dopt-mode-di">Dîner seul</option>
-                        <option value="snack" id="dopt-mode-sn">Collation seule</option>
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="diet-quick-mode" onchange="document.getElementById('meal-mode-select').value = this.value; updateMealModeLabel(); calculateNeeds(); generateDietPlan(false, true);" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-xs font-extrabold text-sky-950 focus:outline-none">
+                        <option value="all" id="dopt-mode-all">Journée complète (3 repas)</option>
+                        <option value="breakfast" id="dopt-mode-bf">Petit-déjeuner uniquement (25%)</option>
+                        <option value="lunch" id="dopt-mode-lu">Déjeuner / Repas du jour uniquement (45%)</option>
+                        <option value="dinner" id="dopt-mode-di">Dîner uniquement (30%)</option>
+                        <option value="snack" id="dopt-mode-sn">Collation / Pré-entraînement (15%)</option>
                     </select>
-                    <button onclick="generateDietPlan()" class="px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 text-xs font-extrabold flex items-center gap-1.5">
+                    <button type="button" onclick="generateDietPlan(false, true)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold flex items-center gap-1.5">
                         <i class="ph-bold ph-arrows-clockwise"></i> <span id="btn-recalc-lbl">Recalculer</span>
                     </button>
-                    <button onclick="saveCurrentDietSnapshot()" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-md">
-                        <i class="ph-bold ph-floppy-disk"></i> <span id="btn-save-diet-lbl">Sauvegarder</span>
+                    <button type="button" onclick="saveCurrentDietSnapshot()" class="px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm">
+                        <i class="ph-bold ph-bookmark-simple"></i> <span id="btn-save-diet-lbl">Sauvegarder</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Rappel persistant en cas d'insuffisance du panier réel -->
-            <div id="diet-deficit-alert" class="hidden rounded-2xl bg-amber-50 border border-amber-300 p-4 text-xs text-amber-950 flex items-start justify-between gap-3 shadow-2xs">
-                <div class="flex items-start gap-2.5">
+            <!-- Alerte non bloquante si le panier cuisine initial est insuffisant -->
+            <div id="diet-deficit-alert" class="hidden rounded-2xl bg-amber-50 border border-amber-300 p-4 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+                <div class="flex items-start gap-2.5 flex-1">
                     <i class="ph-fill ph-warning-circle text-amber-600 text-xl shrink-0 mt-0.5"></i>
-                    <div>
-                        <p id="diet-deficit-title" class="font-extrabold text-amber-900">Rappel : Panier cuisine insuffisant pour vos besoins complets</p>
-                        <p id="diet-deficit-desc" class="text-[11px] text-amber-800 mt-0.5 leading-relaxed"></p>
+                    <div class="space-y-0.5">
+                        <p id="diet-deficit-title" class="font-extrabold text-amber-950">Rappel : Panier cuisine insuffisant pour vos besoins complets</p>
+                        <p id="diet-deficit-desc" class="text-[11px] text-amber-900 leading-relaxed"></p>
                     </div>
                 </div>
-                <button onclick="switchTab('kitchen'); generateRecommendedBasket();" class="shrink-0 px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-extrabold transition-colors">
+                <button type="button" onclick="switchTab('kitchen'); generateRecommendedBasket();" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0 shadow-2xs">
+                    <i class="ph-bold ph-sparkle"></i>
                     <span id="btn-fix-deficit-lbl">Voir suggestions</span>
                 </button>
             </div>
 
-            <!-- Grille des 3 Repas Principaux -->
             <div id="meals-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
         </section>
 
         <!-- ==================== ONGLET 4 : HISTORIQUE ==================== -->
-        <section id="tab-history" class="tab-section hidden space-y-4">
-            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+        <section id="tab-history" class="tab-section hidden space-y-5">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                     <div>
-                        <h2 id="hist-title" class="text-lg font-black text-sky-950">Historique de mes Menus</h2>
+                        <h2 id="hist-title" class="text-base sm:text-lg font-black text-sky-950">Historique de mes Menus</h2>
                         <p id="hist-sub" class="text-xs text-slate-500">Vos programmes sauvegardés sur cet appareil</p>
                     </div>
-                    <span id="hist-count" class="px-3 py-1 rounded-full bg-sky-100 text-sky-900 text-xs font-extrabold">0</span>
+                    <span id="hist-count" class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 text-xs font-black">0</span>
                 </div>
                 <div id="history-list" class="space-y-3"></div>
             </div>
         </section>
-
     </main>
 
-    <!-- Barre de Navigation Mobile (Bottom Bar) -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-2 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+    <!-- Barre de Navigation Mobile (Bas d'écran) -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 shadow-lg">
         <div class="grid grid-cols-4 gap-1">
             <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn-m flex flex-col items-center justify-center py-1.5 rounded-xl text-orange-600 font-extrabold">
-                <i class="ph-fill ph-user-focus text-xl"></i>
+                <i class="ph-bold ph-user-focus text-xl"></i>
                 <span id="nav-profile-m" class="text-[10px] mt-0.5">Profil</span>
             </button>
             <button onclick="switchTab('kitchen')" data-tab="kitchen" class="nav-btn-m flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 font-bold">
@@ -488,11 +487,9 @@
     </nav>
 
     <!-- Notification Toast -->
-    <div id="toast-box" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300">
-        <div class="bg-sky-950 text-white px-4 py-2.5 rounded-2xl shadow-xl border border-sky-700 text-xs font-bold flex items-center gap-2">
-            <i class="ph-fill ph-check-circle text-orange-400 text-base"></i>
-            <span id="toast-msg">Notification</span>
-        </div>
+    <div id="toast-box" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-sky-950 text-white px-4 py-2.5 rounded-2xl shadow-xl border border-sky-700 text-xs font-bold flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300">
+        <i class="ph-fill ph-check-circle text-orange-400 text-base"></i>
+        <span id="toast-msg">OK</span>
     </div>
 
     <script>
@@ -500,18 +497,18 @@
         const state = {
             lang: 'fr',
             activeTab: 'profile',
-            profile: { kcal: 2150, prot: 135, carb: 242, fat: 72, goal: 'maintain', bmi: 24.8 },
+            mealMode: 'all',
+            profile: { kcal: 2150, fullDayKcal: 2150, prot: 135, carb: 242, fat: 72, goal: 'maintain', bmi: 24.8 },
             ingredients: [],
             recommendedItems: [],
             uploadedPhotos: [],
-            mealMode: 'all',
             liveStream: null,
             torchOn: false,
             lastPlan: null,
             history: JSON.parse(localStorage.getItem('nutriscan_history_v2') || '[]')
         };
 
-        // Dictionnaire complet 5 Langues (FR, AR, ZH, RU, HE)
+        // Dictionnaire complet 6 Langues (FR, EN, AR, ZH, RU, HE)
         const I18N = {
             fr: {
                 dir: 'ltr',
@@ -524,6 +521,12 @@
                 lbl_act: 'Activité physique', act1: 'Sédentaire (bureau)', act2: 'Légère (1-3 séances/sem)', act3: 'Modérée (3-5 séances/sem)', act4: 'Intense (sport quotidien)',
                 lbl_goal: 'Objectif / Régime', goal_lose: 'Perte de poids (-450 kcal)', goal_maint: 'Équilibre & Maintien', goal_gain: 'Prise de masse (+350 kcal)', goal_diab: 'Contrôle Glycémie (IG Bas)',
                 target_badge: 'Seuil Énergétique Cible', prot: 'Protéines', carb: 'Glucides', fat: 'Lipides',
+                unit_kcal_day: 'kcal / jour', unit_g: 'g', bmi_lbl: 'IMC',
+                bmi_under: 'Insuffisance pondérale', bmi_norm: 'Poids santé équilibré', bmi_over: 'Surpoids modéré', bmi_obese: 'Objectif santé prioritaire',
+                api_key_title: 'Activer la reconnaissance photo IA réelle (Google AI Studio) :',
+                api_key_ph: 'Collez votre clé AIzaSy...',
+                scan_status: 'Analyse visuelle en cours...',
+                photo_singular: 'photo', photo_plural: 'photos',
                 btn_go_kit: 'Étape 2 : Choisir mes aliments en cuisine',
                 kit_link: 'Objectif actif : {kcal} kcal/jour — Sélectionnez les aliments disponibles chez vous :',
                 cam_title: 'Scanner vos Aliments', cam_sub: 'Photo individuelle ou collective',
@@ -596,6 +599,95 @@
                     brown_pulse: 'Lentilles'
                 }
             },
+            en: {
+                dir: 'ltr',
+                sub: 'Smart Kitchen & Nutrition',
+                step1: 'My Needs', step2: 'My Kitchen', step3: 'My 3 Meals',
+                nav_prof: 'Profile', nav_kit: 'Kitchen', nav_diet: '3 Meals', nav_hist: 'History',
+                prof_title: 'Daily Nutritional Needs', prof_sub: 'Enter your profile to calibrate your 3 meals',
+                lbl_gender: 'Gender', opt_male: 'Male', opt_female: 'Female',
+                lbl_age: 'Age (yrs)', lbl_weight: 'Weight (kg)', lbl_height: 'Height (cm)',
+                lbl_act: 'Physical Activity', act1: 'Sedentary (desk job)', act2: 'Light (1-3 workouts/wk)', act3: 'Moderate (3-5 workouts/wk)', act4: 'Intense (daily sports)',
+                lbl_goal: 'Goal / Diet', goal_lose: 'Weight Loss (-450 kcal)', goal_maint: 'Balance & Maintenance', goal_gain: 'Muscle Gain (+350 kcal)', goal_diab: 'Glycemic Control (Low GI)',
+                target_badge: 'Target Energy Threshold', prot: 'Protein', carb: 'Carbs', fat: 'Fats',
+                unit_kcal_day: 'kcal / day', unit_g: 'g', bmi_lbl: 'BMI',
+                bmi_under: 'Underweight', bmi_norm: 'Balanced healthy weight', bmi_over: 'Moderate overweight', bmi_obese: 'Priority health goal',
+                api_key_title: 'Enable real AI photo recognition (Google AI Studio):',
+                api_key_ph: 'Paste your AIzaSy... key',
+                scan_status: 'Visual AI analysis in progress...',
+                photo_singular: 'photo', photo_plural: 'photos',
+                btn_go_kit: 'Step 2: Choose my kitchen foods',
+                kit_link: 'Active goal: {kcal} kcal/day — Select foods available at home:',
+                cam_title: 'Scan Your Foods', cam_sub: 'Single or group food photo',
+                cam_hint: 'Take a photo (1 food or a group)',
+                btn_photo: 'Camera', btn_gallery: 'Gallery', btn_snap: 'Capture', btn_scan: 'Analyze loaded photo',
+                toast_no_photo: 'No photo loaded! Take or select a photo first.',
+                toast_photo_added: '{n} food(s) detected and added from your photo!',
+                ing_title: 'Available Foods in Kitchen', ing_sub: 'Separate multiple foods with a dot "."',
+                gauge_title: 'Balance & Goal Progress',
+                fam_prot: 'Proteins', fam_carb: 'Starches', fam_veg: 'Vegetables', fam_fat: 'Healthy fats',
+                btn_rec: 'Recommended basket',
+                btn_rec_done: 'Needs reached ✓',
+                needs_met_msg: 'Reminder: Your needs are reached! Your basket is sufficient for balanced meals.',
+                toast_limit_reached: 'Threshold reached! No extra food needed (remove an item to replace it).',
+                gate_msg: 'Nutritional threshold not yet reached. Complete with Recommended basket or ignore to calculate with current foods:',
+                btn_gate_rec: 'Complete basket',
+                btn_gate_ignore: 'Ignore & Calculate',
+                rec_banner_t: 'Balanced variety suggestions (Select freely)',
+                rec_added_msg: 'Click on desired foods to add them to your kitchen ({kcal} kcal):',
+                rec_sufficient: 'Goal reached! Your basket is complete and balanced for your 3 meals.',
+                rec_optional: 'Optional: you can run the calculation with your current basket; a deficit reminder will appear.',
+                rec_pool: ['Eggs (Protein)', 'Chicken breast (Protein)', 'Lentils (Protein & Fiber)', 'Oatmeal (Carbs)', 'Basmati rice (Carbs)', 'Sweet potato (Carbs)', 'Broccoli (Vegetables)', 'Tomatoes & Cucumber (Vegetables)', 'Olive oil (Healthy fats)', 'Plain yogurt (Calcium)', 'Almonds (Omega & Energy)'],
+                deficit_title: 'Reminder: Kitchen basket insufficient for your full needs',
+                deficit_desc: 'Your menu was calculated only with your {count} available food(s) (estimated deficit: -{kcal} kcal / limited variety). You can complete it with the Recommended basket.',
+                btn_fix_deficit: 'View suggestions',
+                ing_placeholder: 'Ex: Eggs. Chicken. Rice. Tomatoes (separated by dot .)', btn_add: 'Add',
+                ing_empty: 'No ingredients listed. Take a group photo or type your foods separated by a dot ".".',
+                lbl_meal_mode: 'Meal calculation mode:',
+                mode_all: 'Full day (3 meals)',
+                mode_bf: 'Breakfast only (25%)',
+                mode_lu: 'Lunch / Main meal only (45%)',
+                mode_di: 'Dinner only (30%)',
+                mode_sn: 'Snack / Pre-workout (15%)',
+                btn_gen_meals: 'Step 3: Compose my 3 daily meals',
+                btn_gen_single: 'Step 3: Calculate this specific meal',
+                diet_badge: 'Menu 100% based on your kitchen',
+                diet_title: 'Breakfast, Lunch & Dinner',
+                diet_title_single: 'Your Specific Meal Composition',
+                btn_recalc: 'Recalculate', btn_save: 'Save',
+                meal_1: 'Breakfast (25%)', meal_2: 'Lunch / Main Meal (45%)', meal_3: 'Light Dinner (30%)', meal_4: 'Balanced Snack (15%)',
+                prep_lbl: 'Preparation with your ingredients:',
+                hist_title: 'My Menus History', hist_sub: 'Your saved plans on this device',
+                hist_empty: 'No saved menu yet.',
+                toast_empty_ing: 'Please add at least 1 available food in your kitchen first!',
+                toast_batch_added: '{n} food(s) added to your kitchen!',
+                toast_saved: '3-meal menu saved to history!',
+                toast_scanned: 'Group photo analysis complete: foods added!',
+                detected_sample: ['Eggs', 'Tomatoes', 'Chicken breast', 'Basmati rice', 'Zucchini'],
+                vision_catalog: {
+                    red: ['Tomatoes', 'Red bell pepper'],
+                    green: ['Zucchini', 'Cucumber', 'Broccoli'],
+                    yellow: ['Eggs', 'Banana', 'Potatoes'],
+                    white: ['Chicken breast', 'Basmati rice', 'Plain yogurt'],
+                    brown: ['Whole wheat bread', 'Lentils']
+                },
+                vision_zones: {
+                    red_deep: 'Tomatoes',
+                    red_orange: 'Carrots',
+                    orange_warm: 'Red bell pepper',
+                    green_bright: 'Cucumber',
+                    green_dark: 'Zucchini',
+                    green_leaf: 'Broccoli',
+                    yellow_egg: 'Eggs',
+                    yellow_fruit: 'Banana',
+                    yellow_tuber: 'Potatoes',
+                    white_meat: 'Chicken breast',
+                    white_grain: 'Basmati rice',
+                    white_dairy: 'Plain yogurt',
+                    brown_bread: 'Whole wheat bread',
+                    brown_pulse: 'Lentils'
+                }
+            },
             ar: {
                 dir: 'rtl',
                 sub: 'المطبخ والتغذية الذكية',
@@ -607,6 +699,12 @@
                 lbl_act: 'النشاط البدني', act1: 'خامل (عمل مكتبي)', act2: 'خفيف (1-3 مرات/أسبوع)', act3: 'متوسط (3-5 مرات/أسبوع)', act4: 'مكثف (رياضة يومية)',
                 lbl_goal: 'الهدف / النظام', goal_lose: 'إنقاص الوزن (-450 سعرة)', goal_maint: 'توازن وثبات الوزن', goal_gain: 'زيادة الكتلة (+350 سعرة)', goal_diab: 'تنظيم السكر (مؤشر جلايسيمي منخفض)',
                 target_badge: 'الهدف اليومي للطاقة', prot: 'بروتين', carb: 'كربوهيدرات', fat: 'دهون',
+                unit_kcal_day: 'سعرة / يوم', unit_g: 'غ', bmi_lbl: 'مؤشر الكتلة',
+                bmi_under: 'نقص في الوزن', bmi_norm: 'وزن صحي متوازن', bmi_over: 'زيادة وزن طفيفة', bmi_obese: 'هدف صحي ذو أولوية',
+                api_key_title: 'تفعيل التعرف الحقيقي على الصور بالذكاء الاصطناعي (Google AI Studio) :',
+                api_key_ph: 'الصق مفتاح AIzaSy... هنا',
+                scan_status: 'جارٍ التحليل البصري بالذكاء الاصطناعي...',
+                photo_singular: 'صورة', photo_plural: 'صور',
                 btn_go_kit: 'الخطوة 2: اختيار المكونات المتوفرة في مطبخي',
                 kit_link: 'الهدف النشط: {kcal} سعرة/يوم — اختر الأطعمة المتوفرة لديك فعلياً:',
                 cam_title: 'تصوير الأطعمة', cam_sub: 'صورة فردية أو جماعية',
@@ -690,8 +788,14 @@
                 lbl_act: '活动强度', act1: '久坐办公', act2: '轻度运动 (每周1-3次)', act3: '中度运动 (每周3-5次)', act4: '高强度运动 (每日)',
                 lbl_goal: '饮食目标', goal_lose: '减脂塑形 (-450 kcal)', goal_maint: '均衡维持', goal_gain: '增肌增重 (+350 kcal)', goal_diab: '控糖低GI饮食',
                 target_badge: '每日目标热量', prot: '蛋白质', carb: '碳水化合物', fat: '脂肪',
+                unit_kcal_day: '千卡 / 天', unit_g: '克', bmi_lbl: '体质指数',
+                bmi_under: '体重偏轻', bmi_norm: '健康标准体重', bmi_over: '轻度超重', bmi_obese: '优先健康减重目标',
+                api_key_title: '启用真实 AI 拍照识别 (Google AI Studio)：',
+                api_key_ph: '粘贴您的 AIzaSy... 密钥',
+                scan_status: '正在进行 AI 视觉分析...',
+                photo_singular: '张照片', photo_plural: '张照片',
                 btn_go_kit: '第2步：选择厨房现有食材',
-                kit_link: '当前目标：{kcal} kcal/天 — 请选择您厨房里实际有的食材：',
+                kit_link: '当前目标：{kcal} 千卡/天 — 请选择您厨房里实际有的食材：',
                 cam_title: '扫描食材照片', cam_sub: '支持单个食材或合影识别',
                 cam_hint: '拍摄单个食材或所有食材的合影',
                 btn_photo: '相机拍照', btn_gallery: '相册选择', btn_snap: '立即拍摄', btn_scan: '识别已上传照片',
@@ -773,6 +877,12 @@
                 lbl_act: 'Активность', act1: 'Сидячий образ жизни', act2: 'Лёгкая (1-3 раза/нед)', act3: 'Умеренная (3-5 раз/нед)', act4: 'Высокая (ежедневно)',
                 lbl_goal: 'Цель / Диета', goal_lose: 'Снижение веса (-450 ккал)', goal_maint: 'Баланс и поддержание', goal_gain: 'Набор массы (+350 ккал)', goal_diab: 'Контроль сахара (низкий ГИ)',
                 target_badge: 'Целевая калорийность', prot: 'Белки', carb: 'Углеводы', fat: 'Жиры',
+                unit_kcal_day: 'ккал / день', unit_g: 'г', bmi_lbl: 'ИМТ',
+                bmi_under: 'Недостаточный вес', bmi_norm: 'Здоровый сбалансированный вес', bmi_over: 'Умеренный избыточный вес', bmi_obese: 'Приоритетная цель здоровья',
+                api_key_title: 'Включить ИИ-распознавание фото (Google AI Studio):',
+                api_key_ph: 'Вставьте ключ AIzaSy...',
+                scan_status: 'Идёт визуальный ИИ-анализ...',
+                photo_singular: 'фото', photo_plural: 'фото',
                 btn_go_kit: 'Шаг 2: Выбрать продукты на кухне',
                 kit_link: 'Активная цель: {kcal} ккал/день — выберите продукты, которые есть дома:',
                 cam_title: 'Сканер продуктов', cam_sub: 'Одиночное или групповое фото',
@@ -856,6 +966,12 @@
                 lbl_act: 'פעילות גופנית', act1: 'יושבני (משרד)', act2: 'קלה (1-3 פעמים בשבוע)', act3: 'בינונית (3-5 פעמים בשבוע)', act4: 'אינטנסיבית (יומיומית)',
                 lbl_goal: 'מטרה / דיאטה', goal_lose: 'ירידה במשקל (-450 קלוריות)', goal_maint: 'איזון ושמירה', goal_gain: 'עלייה במסה (+350 קלוריות)', goal_diab: 'איזון סוכר (אינדקס גליקמי נמוך)',
                 target_badge: 'יעד קלורי יומי', prot: 'חלבון', carb: 'פחמימות', fat: 'שומנים',
+                unit_kcal_day: 'קלוריות / יום', unit_g: 'גרם', bmi_lbl: 'מדד BMI',
+                bmi_under: 'תת-משקל', bmi_norm: 'משקל בריא ומאוזן', bmi_over: 'עודף משקל מתון', bmi_obese: 'יעד בריאות בעדיפות',
+                api_key_title: 'הפעל זיהוי תמונות AI אמיתי (Google AI Studio):',
+                api_key_ph: 'הדבק מפתח AIzaSy...',
+                scan_status: 'ניתוח חזותי מתבצע...',
+                photo_singular: 'תמונה', photo_plural: 'תמונות',
                 btn_go_kit: 'שלב 2: בחירת מצרכים במטבח',
                 kit_link: 'יעד פעיל: {kcal} קלוריות/יום — בחר את המצרכים הזמינים אצלך:',
                 cam_title: 'סריקת מצרכים', cam_sub: 'צילום בודד או קבוצתי',
@@ -930,33 +1046,60 @@
             }
         };
 
+        // Table de traduction multilingue des noms d'aliments courants (FR, EN, AR, ZH, RU, HE)
+        const FOOD_TRANSLATIONS = [
+            { fr: 'Œufs', en: 'Eggs', ar: 'بيض', zh: '鸡蛋', ru: 'Яйца', he: 'ביצים', keys: ['oeuf', 'œuf', 'egg', 'بيض', '蛋', 'яйц', 'ביצ'] },
+            { fr: 'Blanc de poulet', en: 'Chicken breast', ar: 'صدر دجاج', zh: '鸡胸肉', ru: 'Куриная грудка', he: 'חזה עוף', keys: ['poulet', 'chicken', 'دجاج', '鸡', 'куриц', 'עוף'] },
+            { fr: 'Lentilles', en: 'Lentils', ar: 'عدس', zh: '扁豆', ru: 'Чечевица', he: 'עדשים', keys: ['lentille', 'lentil', 'عدس', '扁豆', 'чечевиц', 'עדש'] },
+            { fr: 'Flocons d’avoine', en: 'Oatmeal', ar: 'شوفان', zh: '燕麦片', ru: 'Овсянка', he: 'שיבולת שועל', keys: ['avoine', 'oat', 'شوفان', '燕麦', 'овсян', 'שיבולת'] },
+            { fr: 'Riz basmati', en: 'Basmati rice', ar: 'أرز بسمتي', zh: '印度香米', ru: 'Рис басмати', he: 'אורז בסמטי', keys: ['riz', 'rice', 'أرز', 'رز', '米', 'рис', 'אורז'] },
+            { fr: 'Patate douce', en: 'Sweet potato', ar: 'بطاطا حلوة', zh: '红薯', ru: 'Батат', he: 'בטטה', keys: ['patate douce', 'sweet potato', 'بطاطا حلوة', '红薯', 'батат', 'בטטה'] },
+            { fr: 'Pommes de terre', en: 'Potatoes', ar: 'بطاطا', zh: '土豆', ru: 'Картофель', he: 'תפוחי אדמה', keys: ['pomme de terre', 'potato', 'بطاطا', 'بطاطس', '土豆', 'картоф', 'תפוחי אדמה'] },
+            { fr: 'Brocoli', en: 'Broccoli', ar: 'بروكلي', zh: '西兰花', ru: 'Брокколи', he: 'ברוקולי', keys: ['brocoli', 'broccoli', 'بروكلي', '西兰花', 'брокколи', 'ברוקולי'] },
+            { fr: 'Tomates & Concombre', en: 'Tomatoes & Cucumber', ar: 'طماطم وخيار', zh: '番茄与黄瓜', ru: 'Томаты и огурцы', he: 'עגבניות ומלפפון', keys: ['tomates & concombre', 'tomatoes & cucumber', 'طماطم وخيار', '番茄与黄瓜', 'томаты и огурцы', 'עגבניות ומלפפון'] },
+            { fr: 'Tomates', en: 'Tomatoes', ar: 'طماطم', zh: '番茄', ru: 'Томаты', he: 'עגבניות', keys: ['tomate', 'tomato', 'طماطم', 'بندورة', '番茄', '西红柿', 'томат', 'помидор', 'עגבנ'] },
+            { fr: 'Concombre', en: 'Cucumber', ar: 'خيار', zh: '黄瓜', ru: 'Огурцы', he: 'מלפפון', keys: ['concombre', 'cucumber', 'خيار', '黄瓜', 'огур', 'מלפפון'] },
+            { fr: 'Courgettes', en: 'Zucchini', ar: 'كوسة', zh: '西葫芦', ru: 'Кабачки', he: 'קישואים', keys: ['courgette', 'zucchini', 'كوسة', '西葫芦', 'кабач', 'קישוא'] },
+            { fr: 'Carottes', en: 'Carrots', ar: 'جزر', zh: '胡萝卜', ru: 'Морковь', he: 'גזר', keys: ['carotte', 'carrot', 'جزر', '胡萝卜', 'морков', 'גזר'] },
+            { fr: 'Poivron rouge', en: 'Red bell pepper', ar: 'فلفل أحمر', zh: '红甜椒', ru: 'Красный перец', he: 'פלפל אדום', keys: ['poivron', 'pepper', 'فلفل', '甜椒', 'перец', 'פלפל'] },
+            { fr: 'Banane', en: 'Banana', ar: 'موز', zh: '香蕉', ru: 'Банан', he: 'בננה', keys: ['banane', 'banana', 'موز', '香蕉', 'банан', 'בננה'] },
+            { fr: 'Huile d’olive', en: 'Olive oil', ar: 'زيت زيتون', zh: '橄榄油', ru: 'Оливковое масло', he: 'שמן זית', keys: ['huile', 'olive oil', 'زيت', '橄榄油', 'масл', 'שמן'] },
+            { fr: 'Yaourt nature', en: 'Plain yogurt', ar: 'زبادي طبيعي', zh: '原味酸奶', ru: 'Натуральный йогурт', he: 'יוגורט טבעי', keys: ['yaourt', 'yogurt', 'زبادي', 'ياغورت', '酸奶', 'йогурт', 'יוגורט'] },
+            { fr: 'Amandes', en: 'Almonds', ar: 'لوز', zh: '巴旦木', ru: 'Миндаль', he: 'שקדים', keys: ['amande', 'almond', 'لوز', '巴旦木', '杏仁', 'миндал', 'שקד'] },
+            { fr: 'Pain complet', en: 'Whole wheat bread', ar: 'خبز كامل', zh: '全麦面包', ru: 'Цельнозерновой хлеб', he: 'לחם מלא', keys: ['pain', 'bread', 'خبز', '面包', 'хлеб', 'לחם'] },
+            { fr: 'Thon / Poisson', en: 'Tuna / Fish', ar: 'تونة / سمك', zh: '金枪鱼 / 鱼肉', ru: 'Тунец / Рыба', he: 'טונה / דג', keys: ['thon', 'poisson', 'fish', 'tuna', 'سمك', 'تونة', '鱼', 'рыб', 'тунец', 'דג', 'טונה'] },
+            { fr: 'Viande hachée / Bœuf', en: 'Ground beef / Meat', ar: 'لحم بقري', zh: '牛肉', ru: 'Говядина', he: 'בשר בקר', keys: ['viande', 'boeuf', 'bœuf', 'beef', 'لحم', '牛肉', 'говяд', 'мяс', 'בשר'] },
+            { fr: 'Fromage', en: 'Cheese', ar: 'جبن', zh: '奶酪', ru: 'Сыр', he: 'גבינה', keys: ['fromage', 'cheese', 'جبن', '奶酪', 'сыр', 'גבינ'] }
+        ];
+
+        function translateFoodName(rawName, targetLang) {
+            const clean = String(rawName || '').trim();
+            if (!clean) return clean;
+            const norm = clean.toLowerCase();
+            // Trier par longueur de clé décroissante pour éviter que "Tomates" ne prenne le pas sur "Tomates & Concombre"
+            for (const entry of FOOD_TRANSLATIONS) {
+                if (entry.keys.some(k => norm.includes(k))) {
+                    return entry[targetLang] || entry.fr;
+                }
+            }
+            return clean;
+        }
+
         function t(key) {
             return (I18N[state.lang] && I18N[state.lang][key]) || I18N.fr[key] || key;
         }
 
-        function escapeHtml(str) {
-            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-        }
-
-        function showToast(msg) {
-            const box = document.getElementById('toast-box');
-            document.getElementById('toast-msg').textContent = msg;
-            box.classList.remove('opacity-0');
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => box.classList.add('opacity-0'), 3000);
-        }
-
-        // Changement de langue et mise à jour de l'interface (LTR / RTL)
+        // Changement de langue complet (5 Langues)
         window.setLanguage = function(lang) {
+            if (!I18N[lang]) return;
             state.lang = lang;
-            const cfg = I18N[lang] || I18N.fr;
             document.documentElement.lang = lang;
-            document.documentElement.dir = cfg.dir;
+            document.documentElement.dir = t('dir');
 
             document.querySelectorAll('.lang-btn').forEach(btn => {
                 const active = btn.dataset.lang === lang;
                 btn.className = active
-                    ? 'lang-btn px-2 py-1 rounded-lg text-xs font-extrabold transition-all bg-orange-500 text-white shadow-xs'
+                    ? 'lang-btn px-2 py-1 rounded-lg text-xs font-extrabold transition-all bg-orange-500 text-white'
                     : 'lang-btn px-2 py-1 rounded-lg text-xs font-extrabold transition-all text-sky-200 hover:text-white';
             });
 
@@ -965,6 +1108,17 @@
                 'step1-lbl': 'step1', 'step2-lbl': 'step2', 'step3-lbl': 'step3',
                 'nav-profile-m': 'nav_prof', 'nav-kitchen-m': 'nav_kit', 'nav-diet-m': 'nav_diet', 'nav-history-m': 'nav_hist',
                 'prof-title': 'prof_title', 'prof-sub': 'prof_sub',
+                'lbl-gender': 'lbl_gender', 'opt-male': 'opt_male', 'opt-female': 'opt_female',
+                'lbl-age': 'lbl_age', 'lbl-weight': 'lbl_weight', 'lbl-height': 'lbl_height',
+                'lbl-activity': 'lbl_act', 'opt-act-1': 'act1', 'opt-act-2': 'act2', 'opt-act-3': 'act3', 'opt-act-4': 'act4',
+                'lbl-goal': 'lbl_goal', 'opt-goal-lose': 'goal_lose', 'opt-goal-maint': 'goal_maint', 'opt-goal-gain': 'goal_gain', 'opt-goal-diab': 'goal_diab',
+                'res-target-badge': 'target_badge', 'res-kcal-unit': 'unit_kcal_day', 'lbl-prot': 'prot', 'lbl-carb': 'carb', 'lbl-fat': 'fat',
+                'api-key-title': 'api_key_title', 'scan-status-lbl': 'scan_status',
+                'btn-go-kitchen': 'btn_go_kit',
+                'cam-title': 'cam_title', 'cam-sub': 'cam_sub', 'cam-hint': 'cam_hint',
+                'btn-take-photo': 'btn_photo', 'btn-gallery-photo': 'btn_gallery', 'btn-snap-live': 'btn_snap', 'btn-demo-scan': 'btn_scan',
+                'gauge-title': 'gauge_title',
+                'fam-prot': 'fam_prot', 'fam-carb': 'fam_carb', 'fam-veg': 'fam_veg', 'fam-fat': 'fam_fat',
                 'step3-gate-msg': 'gate_msg', 'btn-gate-rec': 'btn_gate_rec', 'btn-gate-ignore': 'btn_gate_ignore',
                 'rec-basket-title': 'rec_banner_t', 'rec-optional-lbl': 'rec_optional',
                 'diet-deficit-title': 'deficit_title', 'btn-fix-deficit-lbl': 'btn_fix_deficit',
@@ -978,6 +1132,21 @@
                 const el = document.getElementById(id);
                 if (el) el.textContent = t(key);
             });
+
+            const keyInp = document.getElementById('gemini-key-input');
+            if (keyInp) keyInp.placeholder = t('api_key_ph');
+            const pill = document.getElementById('photo-count-pill');
+            if (pill && state.uploadedPhotos.length > 0) {
+                pill.textContent = `${state.uploadedPhotos.length} ${state.uploadedPhotos.length > 1 ? t('photo_plural') : t('photo_singular')}`;
+            }
+
+            // Traduire automatiquement les ingrédients déjà ajoutés et recommandés dans la langue choisie
+            if (state.ingredients.length > 0) {
+                state.ingredients = [...new Set(state.ingredients.map(item => translateFoodName(item, lang)))];
+            }
+            if (state.recommendedItems.length > 0) {
+                state.recommendedItems = [...new Set(state.recommendedItems.map(item => translateFoodName(item, lang)))];
+            }
 
             const lblMode = document.querySelector('#lbl-meal-mode span');
             if (lblMode) lblMode.textContent = t('lbl_meal_mode');
@@ -1006,19 +1175,27 @@
             if (state.lastPlan) generateDietPlan(true);
         };
 
-        // Navigation entre les 4 onglets
-        window.switchTab = function(tabName) {
-            if (tabName === 'diet' && state.activeTab !== 'diet') {
-                if (state.ingredients.length === 0) {
-                    showToast(t('toast_empty_ing'));
-                    if (state.activeTab !== 'kitchen') switchTab('kitchen');
-                    return;
-                }
-                const gateBox = document.getElementById('step3-gate-box');
-                const gateAlreadyVisible = gateBox && !gateBox.classList.contains('hidden');
-                generateDietPlan(false, gateAlreadyVisible);
-                return;
+        // Synchronise le mode de calcul des repas (journée complète vs repas particulier)
+        window.updateMealModeLabel = function() {
+            const sel1 = document.getElementById('meal-mode-select');
+            const sel2 = document.getElementById('diet-quick-mode');
+            const mode = (sel1 && sel1.value) || state.mealMode || 'all';
+            state.mealMode = mode;
+            if (sel1 && sel1.value !== mode) sel1.value = mode;
+            if (sel2 && sel2.value !== mode) sel2.value = mode;
+
+            const btnGen = document.getElementById('btn-generate-meals');
+            if (btnGen) {
+                btnGen.textContent = mode === 'all' ? t('btn_gen_meals') : t('btn_gen_single');
             }
+            const dietTitle = document.getElementById('diet-res-title');
+            if (dietTitle) {
+                dietTitle.textContent = mode === 'all' ? t('diet_title') : t('diet_title_single');
+            }
+        };
+
+        // Helper interne pour afficher visuellement l'onglet actif sans boucle
+        function showTabUI(tabName) {
             if (tabName !== 'kitchen') stopLiveCamera(false);
             state.activeTab = tabName;
             document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
@@ -1046,102 +1223,252 @@
                     ? 'flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500 text-white shrink-0 transition-all'
                     : 'flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-sky-200 hover:bg-white/20 shrink-0 transition-all';
             });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Navigation entre les 4 onglets
+        window.switchTab = function(tabName) {
+            if (tabName === 'diet') {
+                if (state.ingredients.length === 0) {
+                    showToast(t('toast_empty_ing'));
+                    if (state.activeTab !== 'kitchen') showTabUI('kitchen');
+                    return;
+                }
+                const gateBox = document.getElementById('step3-gate-box');
+                const gateAlreadyVisible = gateBox && !gateBox.classList.contains('hidden');
+                generateDietPlan(false, gateAlreadyVisible);
+                return;
+            }
+            showTabUI(tabName);
         };
 
-        window.handleStep3ButtonClick = function() {
-            const gateBox = document.getElementById('step3-gate-box');
-            const gateAlreadyVisible = gateBox && !gateBox.classList.contains('hidden');
-            generateDietPlan(false, gateAlreadyVisible);
-        };
-
-        // Calcul scientifique des besoins (Mifflin-St Jeor + mode repas choisi)
+        // Calcul scientifique des besoins journaliers (Mifflin-St Jeor + multiplicateur mode repas)
         window.calculateNeeds = function() {
-            const gender = document.getElementById('inp-gender').value;
-            const age = Math.max(14, Math.min(100, Number(document.getElementById('inp-age').value) || 30));
-            const weight = Math.max(35, Math.min(250, Number(document.getElementById('inp-weight').value) || 70));
-            const height = Math.max(120, Math.min(230, Number(document.getElementById('inp-height').value) || 170));
-            const activity = Number(document.getElementById('inp-activity').value) || 1.375;
-            const goal = document.getElementById('inp-goal').value;
+            const gender = (document.getElementById('inp-gender') && document.getElementById('inp-gender').value) || 'male';
+            const age = parseFloat((document.getElementById('inp-age') && document.getElementById('inp-age').value) || 32);
+            const weight = parseFloat((document.getElementById('inp-weight') && document.getElementById('inp-weight').value) || 76);
+            const height = parseFloat((document.getElementById('inp-height') && document.getElementById('inp-height').value) || 175);
+            const act = parseFloat((document.getElementById('inp-activity') && document.getElementById('inp-activity').value) || 1.375);
+            const goal = (document.getElementById('inp-goal') && document.getElementById('inp-goal').value) || 'maintain';
 
             let bmr = (10 * weight) + (6.25 * height) - (5 * age) + (gender === 'male' ? 5 : -161);
-            let tdee = bmr * activity;
-
+            let tdee = Math.round(bmr * act);
             if (goal === 'lose') tdee -= 450;
-            else if (goal === 'gain') tdee += 350;
-            else if (goal === 'diabetic') tdee -= 150;
+            if (goal === 'gain') tdee += 350;
+            if (goal === 'diabetic') tdee -= 150;
+            tdee = Math.max(1200, tdee);
 
-            const fullDayKcal = Math.max(1200, Math.round(tdee));
-            const modeSel = document.getElementById('meal-mode-select');
-            const mode = (modeSel && modeSel.value) || 'all';
-            state.mealMode = mode;
+            const modeRatio = { all: 1, breakfast: 0.25, lunch: 0.45, dinner: 0.30, snack: 0.15 }[state.mealMode] || 1;
+            const targetKcal = Math.round(tdee * modeRatio);
 
-            const modeRatio = { all: 1, breakfast: 0.25, lunch: 0.45, dinner: 0.30, snack: 0.15 }[mode] || 1;
-            const kcal = Math.max(200, Math.round(fullDayKcal * modeRatio));
+            const protRatio = goal === 'gain' ? 0.30 : (goal === 'lose' ? 0.32 : 0.25);
+            const fatRatio = goal === 'diabetic' ? 0.35 : 0.30;
+            const carbRatio = 1 - protRatio - fatRatio;
 
-            const protRatio = goal === 'gain' ? 0.28 : (goal === 'diabetic' ? 0.30 : 0.25);
-            const carbRatio = goal === 'diabetic' ? 0.35 : 0.45;
-            const fatRatio = 1 - protRatio - carbRatio;
-
-            const prot = Math.round((kcal * protRatio) / 4);
-            const carb = Math.round((kcal * carbRatio) / 4);
-            const fat = Math.round((kcal * fatRatio) / 9);
+            const prot = Math.round((targetKcal * protRatio) / 4);
+            const carb = Math.round((targetKcal * carbRatio) / 4);
+            const fat = Math.round((targetKcal * fatRatio) / 9);
             const bmi = (weight / Math.pow(height / 100, 2)).toFixed(1);
 
-            state.profile = { kcal, fullDayKcal, prot, carb, fat, goal, bmi };
+            state.profile = { kcal: targetKcal, fullDayKcal: tdee, prot, carb, fat, goal, bmi };
 
-            document.getElementById('res-kcal').textContent = kcal;
-            document.getElementById('res-prot').textContent = `${prot} g`;
-            document.getElementById('res-carb').textContent = `${carb} g`;
-            document.getElementById('res-fat').textContent = `${fat} g`;
-            document.getElementById('res-bmi-text').textContent = `IMC : ${bmi}`;
-            document.getElementById('kitchen-link-info').textContent = t('kit_link').replace('{kcal}', kcal);
+            const resKcalEl = document.getElementById('res-kcal');
+            if (resKcalEl) resKcalEl.textContent = targetKcal;
+            const resProtEl = document.getElementById('res-prot');
+            if (resProtEl) resProtEl.textContent = `${prot} ${t('unit_g')}`;
+            const resCarbEl = document.getElementById('res-carb');
+            if (resCarbEl) resCarbEl.textContent = `${carb} ${t('unit_g')}`;
+            const resFatEl = document.getElementById('res-fat');
+            if (resFatEl) resFatEl.textContent = `${fat} ${t('unit_g')}`;
 
-            const goalLabels = { lose: t('goal_lose'), maintain: t('goal_maint'), gain: t('goal_gain'), diabetic: t('goal_diab') };
-            document.getElementById('kitchen-goal-pill').textContent = (goalLabels[goal] || '').split('(')[0].trim();
-            updateGoalProgressDashboard();
+            const bmiLabel = bmi < 18.5 ? t('bmi_under') : (bmi < 25 ? t('bmi_norm') : (bmi < 30 ? t('bmi_over') : t('bmi_obese')));
+            const bmiEl = document.getElementById('res-bmi-text');
+            if (bmiEl) bmiEl.textContent = `${t('bmi_lbl')} : ${bmi} — ${bmiLabel}`;
+
+            const linkInfoEl = document.getElementById('kitchen-link-info');
+            if (linkInfoEl) linkInfoEl.textContent = t('kit_link').replace('{kcal}', targetKcal);
+            const goalMap = { lose: t('goal_lose'), maintain: t('goal_maint'), gain: t('goal_gain'), diabetic: t('goal_diab') };
+            const goalPillEl = document.getElementById('kitchen-goal-pill');
+            if (goalPillEl) goalPillEl.textContent = (goalMap[goal] || '').split('(')[0].trim();
+
+            if (typeof updateKitchenRealTimeStatus === 'function') updateKitchenRealTimeStatus();
+            if (typeof syncRecommendedBannerRealtime === 'function') syncRecommendedBannerRealtime();
         };
 
-        // Canvas partagé et configuration clé IA Gemini Vision
-        const _sharedCanvas = document.createElement('canvas');
-        const _sharedCtx = _sharedCanvas.getContext('2d', { willReadFrequently: true });
+        window.toggleCameraTorch = async function() {
+            if (!state.liveStream) return;
+            const track = state.liveStream.getVideoTracks()[0];
+            if (!track || !track.applyConstraints) return;
+            try {
+                state.torchOn = !state.torchOn;
+                await track.applyConstraints({ advanced: [{ torch: state.torchOn }] });
+            } catch (e) {}
+        };
 
+        // Ouverture intelligente de la caméra (flux vidéo natif sur mobile/desktop + repli système)
+        window.openSmartCamera = async function() {
+            const videoEl = document.getElementById('camera-live-video');
+            const imgEl = document.getElementById('kitchen-preview-img');
+            const placeholderEl = document.getElementById('cam-placeholder');
+            const controlsEl = document.getElementById('live-cam-controls');
+            const torchBtn = document.getElementById('btn-toggle-torch');
+
+            if (state.liveStream) {
+                stopLiveCamera(true);
+            }
+
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } },
+                        audio: false
+                    });
+                    state.liveStream = stream;
+                    videoEl.srcObject = stream;
+                    await videoEl.play();
+
+                    imgEl.classList.add('hidden');
+                    placeholderEl.classList.add('hidden');
+                    videoEl.classList.remove('hidden');
+                    controlsEl.classList.remove('hidden');
+
+                    const track = stream.getVideoTracks()[0];
+                    const caps = track && track.getCapabilities ? track.getCapabilities() : {};
+                    if (caps.torch && torchBtn) {
+                        torchBtn.classList.remove('hidden');
+                    } else if (torchBtn) {
+                        torchBtn.classList.add('hidden');
+                    }
+                    return;
+                } catch (err) {
+                    console.warn('Caméra directe indisponible, bascule vers capture appareil :', err);
+                }
+            }
+            document.getElementById('camera-input').click();
+        };
+
+        // Arrêt propre du flux caméra natif
+        window.stopLiveCamera = function(resetPreview) {
+            const videoEl = document.getElementById('camera-live-video');
+            const controlsEl = document.getElementById('live-cam-controls');
+            const placeholderEl = document.getElementById('cam-placeholder');
+            const imgEl = document.getElementById('kitchen-preview-img');
+            if (state.liveStream) {
+                state.liveStream.getTracks().forEach(track => track.stop());
+                state.liveStream = null;
+            }
+            state.torchOn = false;
+            if (videoEl) {
+                videoEl.pause();
+                videoEl.srcObject = null;
+                videoEl.classList.add('hidden');
+            }
+            if (controlsEl) controlsEl.classList.add('hidden');
+            if (resetPreview && imgEl && imgEl.classList.contains('hidden') && placeholderEl) {
+                placeholderEl.classList.remove('hidden');
+            }
+        };
+
+        // Capture instantanée depuis la caméra live
+        window.captureLiveFrame = function() {
+            const videoEl = document.getElementById('camera-live-video');
+            const imgEl = document.getElementById('kitchen-preview-img');
+            const placeholderEl = document.getElementById('cam-placeholder');
+            const pill = document.getElementById('photo-count-pill');
+            if (!videoEl || !videoEl.videoWidth) return;
+
+            const canvas = document.createElement('canvas');
+            const maxDim = 960;
+            const scale = Math.min(1, maxDim / Math.max(videoEl.videoWidth, videoEl.videoHeight));
+            canvas.width = Math.round(videoEl.videoWidth * scale);
+            canvas.height = Math.round(videoEl.videoHeight * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+
+            stopLiveCamera(false);
+            state.uploadedPhotos.push(dataUrl);
+            if (imgEl) {
+                imgEl.src = dataUrl;
+                imgEl.classList.remove('hidden');
+            }
+            if (placeholderEl) placeholderEl.classList.add('hidden');
+            if (pill) {
+                pill.textContent = `${state.uploadedPhotos.length} ${state.uploadedPhotos.length > 1 ? t('photo_plural') : t('photo_singular')}`;
+                pill.classList.remove('hidden');
+            }
+            analyzeUploadedPhotos();
+        };
+
+        // Chargement d'une ou plusieurs photos depuis la galerie ou caméra appareil
+        window.handleKitchenPhoto = function(event) {
+            const files = Array.from((event && event.target && event.target.files) || []);
+            if (files.length === 0) return;
+            const imgEl = document.getElementById('kitchen-preview-img');
+            const placeholderEl = document.getElementById('cam-placeholder');
+            const pill = document.getElementById('photo-count-pill');
+
+            let loaded = 0;
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const dataUrl = e.target.result;
+                    state.uploadedPhotos.push(dataUrl);
+                    loaded++;
+                    if (imgEl) {
+                        imgEl.src = dataUrl;
+                        imgEl.classList.remove('hidden');
+                    }
+                    if (placeholderEl) placeholderEl.classList.add('hidden');
+                    if (pill) {
+                        pill.textContent = `${state.uploadedPhotos.length} ${state.uploadedPhotos.length > 1 ? t('photo_plural') : t('photo_singular')}`;
+                        pill.classList.remove('hidden');
+                    }
+                    if (loaded === files.length) {
+                        analyzeUploadedPhotos();
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+            event.target.value = '';
+        };
+
+        // Gestion de la clé API Gemini Vision personnelle (stockée localement)
         window.toggleApiKeyBox = function() {
             const box = document.getElementById('api-key-box');
-            if (!box) return;
-            box.classList.toggle('hidden');
-            const saved = localStorage.getItem('nutriscan_gemini_key') || '';
-            const inp = document.getElementById('gemini-key-input');
-            if (inp && saved) inp.value = saved;
+            if (box) box.classList.toggle('hidden');
         };
 
         window.saveUserGeminiKey = function() {
             const inp = document.getElementById('gemini-key-input');
             const val = (inp && inp.value || '').trim();
-            if (!val) {
-                localStorage.removeItem('nutriscan_gemini_key');
-                document.getElementById('ai-status-dot').className = 'w-2 h-2 rounded-full bg-amber-500';
-                return;
+            if (val) {
+                localStorage.setItem('nutriscan_gemini_key', val);
+                updateAiStatusDot();
+                const box = document.getElementById('api-key-box');
+                if (box) box.classList.add('hidden');
+                showToast('Clé IA Vision activée !');
             }
-            localStorage.setItem('nutriscan_gemini_key', val);
-            document.getElementById('ai-status-dot').className = 'w-2 h-2 rounded-full bg-emerald-500';
-            document.getElementById('api-key-box').classList.add('hidden');
-            showToast('Clé IA Vision enregistrée !');
         };
 
-        // Reconnaissance visuelle réelle via Gemini Vision (1 aliment ou groupe d'aliments)
-        async function extractFoodsFromImage(dataUrl) {
-            const apiKey = (localStorage.getItem('nutriscan_gemini_key') || '').trim();
-            if (!apiKey) return { ok: false, reason: 'NO_KEY', items: [] };
+        function updateAiStatusDot() {
+            const dot = document.getElementById('ai-status-dot');
+            const savedKey = localStorage.getItem('nutriscan_gemini_key') || '';
+            if (dot) {
+                dot.className = savedKey ? 'w-2 h-2 rounded-full bg-emerald-500' : 'w-2 h-2 rounded-full bg-amber-500';
+            }
+        }
 
-            const base64Data = dataUrl.split(',')[1];
-            if (!base64Data) return { ok: false, reason: 'BAD_IMG', items: [] };
+        // Extraction IA Gemini Vision multi-modèles avec repli propre
+        async function extractFoodsFromImage(dataUrl, apiKey) {
+            const parts = dataUrl.split(',');
+            if (parts.length < 2) return { ok: false, items: [] };
+            const mimeMatch = parts[0].match(/data:(.*?);base64/);
+            const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+            const base64Data = parts[1];
 
-            const langNames = { fr: 'French', ar: 'Arabic', zh: 'Chinese', ru: 'Russian', he: 'Hebrew' };
-            const targetLang = langNames[state.lang] || 'French';
-            const prompt = `Identify every distinct edible food item visible in this image (whether a single ingredient or multiple ingredients together). Return ONLY a valid JSON array of concise ingredient names in ${targetLang} (e.g. ["Tomates", "Œufs"]). If no food is visible, return [].`;
-
+            const prompt = `Identify all real edible food ingredients visible in this photo (single item or group of foods). Return ONLY a valid JSON array of short food names in language code "${state.lang}" (e.g. ["Tomates", "Œufs"]). Ignore plates, tables, hands, or background.`;
             const models = ['gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.0-flash'];
-            let lastErrorMsg = '';
 
             for (const model of models) {
                 try {
@@ -1153,655 +1480,429 @@
                             contents: [{
                                 parts: [
                                     { text: prompt },
-                                    { inlineData: { mimeType: 'image/jpeg', data: base64Data } }
+                                    { inline_data: { mime_type: mimeType, data: base64Data } }
                                 ]
                             }]
                         })
                     });
-                    if (!res.ok) {
-                        const errJson = await res.json().catch(() => ({}));
-                        lastErrorMsg = errJson?.error?.message || `HTTP ${res.status}`;
-                        continue;
-                    }
+                    if (!res.ok) continue;
                     const data = await res.json();
-                    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-                    const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
-                    const jsonMatch = cleaned.match(/\[[\s\S]*\]/);
-                    const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : cleaned);
-                    const items = Array.isArray(parsed)
-                        ? parsed.map(s => String(s).trim()).filter(Boolean)
-                        : [];
-                    return { ok: true, items };
-                } catch (err) {
-                    lastErrorMsg = err.message || 'Erreur réseau';
-                }
+                    const rawText = (data.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+                    const cleaned = rawText.replace(/```json|```/gi, '').trim();
+                    const parsed = JSON.parse(cleaned);
+                    if (Array.isArray(parsed)) {
+                        return { ok: true, items: parsed.map(x => translateFoodName(String(x).trim(), state.lang)).filter(Boolean) };
+                    }
+                } catch (e) {}
             }
-            return { ok: false, reason: 'API_ERROR', errorDetail: lastErrorMsg, items: [] };
+            return { ok: false, items: [] };
         }
 
-        // Ouverture rapide du flux caméra WebRTC avec repli universel Android
-        window.openSmartCamera = async function() {
-            if (!getBasketDeficitInfo().isInsufficient) {
-                showToast(t('toast_limit_reached'));
-                return;
-            }
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                document.getElementById('camera-input').click();
-                return;
-            }
-            try {
-                stopLiveCamera(false);
-                const stream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } },
-                    audio: false
-                });
-                state.liveStream = stream;
-                const video = document.getElementById('camera-live-video');
-                video.srcObject = stream;
-                video.classList.remove('hidden');
-                document.getElementById('kitchen-preview-img').classList.add('hidden');
-                document.getElementById('cam-placeholder').classList.add('hidden');
-                document.getElementById('live-cam-controls').classList.remove('hidden');
-
-                const track = stream.getVideoTracks()[0];
-                const caps = track && track.getCapabilities ? track.getCapabilities() : {};
-                const torchBtn = document.getElementById('btn-toggle-torch');
-                if (torchBtn) torchBtn.classList.toggle('hidden', !caps.torch);
-            } catch (err) {
-                document.getElementById('camera-input').click();
-            }
-        };
-
-        window.toggleCameraTorch = async function() {
-            if (!silent) {
-                state.activeTab = 'diet';
-                document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
-                const activeSec = document.getElementById('tab-diet');
-                if (activeSec) activeSec.classList.remove('hidden');
-                document.querySelectorAll('.nav-btn').forEach(btn => {
-                    const isAct = btn.dataset.tab === 'diet';
-                    btn.className = isAct
-                        ? 'nav-btn py-2.5 px-4 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 bg-sky-900 text-white shadow-sm transition-all'
-                        : 'nav-btn py-2.5 px-4 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100 transition-all';
-                });
-                document.querySelectorAll('.nav-btn-m').forEach(btn => {
-                    const isAct = btn.dataset.tab === 'diet';
-                    btn.className = isAct
-                        ? 'nav-btn-m flex flex-col items-center justify-center py-1.5 rounded-xl text-orange-600 font-extrabold'
-                        : 'nav-btn-m flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 font-bold';
-                });
-                ['profile', 'kitchen', 'diet'].forEach(step => {
-                    const pill = document.getElementById(`step-pill-${step}`);
-                    if (!pill) return;
-                    pill.className = step === 'diet'
-                        ? 'flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500 text-white shrink-0 transition-all'
-                        : 'flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-sky-200 hover:bg-white/20 shrink-0 transition-all';
-                });
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-        };
-
-        window.stopLiveCamera = function(restorePlaceholder = false) {
-            if (state.liveStream) {
-                state.liveStream.getTracks().forEach(track => track.stop());
-                state.liveStream = null;
-            }
-            state.torchOn = false;
-            const video = document.getElementById('camera-live-video');
-            if (video) {
-                video.pause();
-                video.srcObject = null;
-                video.classList.add('hidden');
-            }
-            const controls = document.getElementById('live-cam-controls');
-            if (controls) controls.classList.add('hidden');
-            if (restorePlaceholder && state.uploadedPhotos.length === 0) {
-                document.getElementById('cam-placeholder').classList.remove('hidden');
-            }
-        };
-
-        // Capture instantanée haute netteté depuis le flux vidéo actif
-        window.captureLiveFrame = function() {
-            const video = document.getElementById('camera-live-video');
-            if (!video || !video.videoWidth) return;
-
-            const maxDim = 960;
-            const scale = Math.min(1, maxDim / Math.max(video.videoWidth, video.videoHeight));
-            _sharedCanvas.width = Math.round(video.videoWidth * scale);
-            _sharedCanvas.height = Math.round(video.videoHeight * scale);
-            _sharedCtx.drawImage(video, 0, 0, _sharedCanvas.width, _sharedCanvas.height);
-
-            const dataUrl = _sharedCanvas.toDataURL('image/jpeg', 0.88);
-            stopLiveCamera(false);
-
-            state.uploadedPhotos = [{ dataUrl, name: 'capture_live.jpg' }];
-            const img = document.getElementById('kitchen-preview-img');
-            img.src = dataUrl;
-            img.classList.remove('hidden');
-            document.getElementById('cam-placeholder').classList.add('hidden');
-
-            const pill = document.getElementById('photo-count-pill');
-            pill.textContent = '1 photo';
-            pill.classList.remove('hidden');
-
-            analyzeUploadedPhotos();
-        };
-
-        // Gestion optimisée des photos importées (compression légère à la volée pour économiser la RAM mobile)
-        function compressImageFile(file) {
-            return new Promise(resolve => {
-                const objectUrl = URL.createObjectURL(file);
-                const img = new Image();
-                img.onload = () => {
-                    const maxDim = 960;
-                    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-                    _sharedCanvas.width = Math.round(img.width * scale);
-                    _sharedCanvas.height = Math.round(img.height * scale);
-                    _sharedCtx.drawImage(img, 0, 0, _sharedCanvas.width, _sharedCanvas.height);
-                    URL.revokeObjectURL(objectUrl);
-                    resolve(_sharedCanvas.toDataURL('image/jpeg', 0.85));
-                };
-                img.onerror = () => {
-                    URL.revokeObjectURL(objectUrl);
-                    resolve(null);
-                };
-                img.src = objectUrl;
-            });
-        }
-
-        window.handleKitchenPhoto = async function(event) {
-            if (!getBasketDeficitInfo().isInsufficient) {
-                showToast(t('toast_limit_reached'));
-                event.target.value = '';
-                return;
-            }
-            const files = Array.from(event.target.files || []);
-            if (files.length === 0) return;
-            stopLiveCamera(false);
-
-            state.uploadedPhotos = [];
-            for (let i = 0; i < files.length; i++) {
-                const compressedUrl = await compressImageFile(files[i]);
-                if (!compressedUrl) continue;
-                state.uploadedPhotos.push({ dataUrl: compressedUrl, name: files[i].name });
-
-                if (state.uploadedPhotos.length === 1) {
-                    const img = document.getElementById('kitchen-preview-img');
-                    img.src = compressedUrl;
-                    img.classList.remove('hidden');
-                    document.getElementById('cam-placeholder').classList.add('hidden');
-                }
-            }
-
-            if (state.uploadedPhotos.length > 0) {
-                const pill = document.getElementById('photo-count-pill');
-                pill.textContent = `${state.uploadedPhotos.length} photo${state.uploadedPhotos.length > 1 ? 's' : ''}`;
-                pill.classList.remove('hidden');
-                analyzeUploadedPhotos();
-            }
-            event.target.value = '';
-        };
-
+        // Analyse des photos chargées avec arrêt automatique si le seuil est atteint
         window.analyzeUploadedPhotos = async function() {
-            if (!getBasketDeficitInfo().isInsufficient) {
-                showToast(t('toast_limit_reached'));
+            if (state.uploadedPhotos.length === 0) {
+                showToast(t('toast_no_photo'));
                 return;
             }
-            if (!state.uploadedPhotos || state.uploadedPhotos.length === 0) {
-                showToast(t('toast_no_photo'));
+            if (isKitchenThresholdReached()) {
+                showToast(t('toast_limit_reached'));
                 return;
             }
 
             const overlay = document.getElementById('scan-overlay');
-            overlay.classList.remove('hidden');
+            if (overlay) overlay.classList.remove('hidden');
 
-            let totalAdded = 0;
-            let aiConnected = false;
-            let apiErrorDetail = '';
+            const userKey = (localStorage.getItem('nutriscan_gemini_key') || '').trim();
+            const latestPhoto = state.uploadedPhotos[state.uploadedPhotos.length - 1];
+            let detected = [];
 
-            for (const photo of state.uploadedPhotos) {
-                const res = await extractFoodsFromImage(photo.dataUrl);
-                if (res.ok) {
-                    aiConnected = true;
-                    res.items.forEach(item => {
-                        if (!getBasketDeficitInfo().isInsufficient) return;
-                        if (!state.ingredients.some(i => i.toLowerCase() === item.toLowerCase())) {
-                            state.ingredients.push(item);
-                            state.recommendedItems = state.recommendedItems.filter(i => i.toLowerCase() !== item.toLowerCase());
-                            totalAdded++;
-                        }
-                    });
-                } else if (res.errorDetail) {
-                    apiErrorDetail = res.errorDetail;
+            if (userKey) {
+                const res = await extractFoodsFromImage(latestPhoto, userKey);
+                if (res.ok && res.items.length > 0) {
+                    detected = res.items;
                 }
             }
 
-            overlay.classList.add('hidden');
+            if (overlay) overlay.classList.add('hidden');
 
-            if (!aiConnected) {
-                if (apiErrorDetail) {
-                    showToast(`Erreur IA : ${apiErrorDetail.slice(0, 75)}`);
-                } else {
-                    document.getElementById('api-key-box').classList.remove('hidden');
-                    showToast('Photo chargée ! Activez la clé IA (🔑) ou cochez un aliment.');
+            if (detected.length > 0) {
+                let addedCount = 0;
+                for (const item of detected) {
+                    if (isKitchenThresholdReached()) break;
+                    if (!state.ingredients.some(existing => existing.toLowerCase() === item.toLowerCase())) {
+                        state.ingredients.push(item);
+                        addedCount++;
+                    }
                 }
-                generateRecommendedBasket();
-                return;
-            }
-
-            renderIngredients();
-            // Proposer automatiquement le panier recommandé si le seuil calorique n'est pas encore atteint après la photo
-            if (getBasketDeficitInfo().isInsufficient) {
-                generateRecommendedBasket();
+                renderIngredients();
+                if (addedCount > 0) {
+                    showToast(t('toast_photo_added').replace('{n}', addedCount));
+                } else if (isKitchenThresholdReached()) {
+                    showToast(t('toast_limit_reached'));
+                }
+                if (!isKitchenThresholdReached()) {
+                    generateRecommendedBasket();
+                }
             } else {
-                syncRecommendedBannerRealtime();
-            }
-            showToast(t('toast_photo_added').replace('{n}', totalAdded));
-        };
-
-        window.updateMealModeLabel = function() {
-            const sel = document.getElementById('meal-mode-select');
-            if (!sel) return;
-            state.mealMode = sel.value;
-            const dSel = document.getElementById('diet-quick-mode');
-            if (dSel) dSel.value = state.mealMode;
-            const btn = document.getElementById('btn-generate-meals');
-            if (btn) {
-                btn.textContent = state.mealMode === 'all' ? t('btn_gen_meals') : t('btn_gen_single');
+                generateRecommendedBasket();
+                if (!userKey) {
+                    showToast('Photo chargée ! Cochez les aliments ci-dessous ou activez la clé IA.');
+                } else {
+                    showToast('Aucun nouvel aliment détecté sur cette photo — sélectionnez ci-dessous.');
+                }
             }
         };
 
-        window.removeIngredient = function(idx) {
-            const removed = state.ingredients[idx];
-            state.ingredients.splice(idx, 1);
-            if (removed) {
-                state.recommendedItems = state.recommendedItems.filter(i => i.toLowerCase() !== removed.toLowerCase());
+        // Estimation nutritionnelle d'un ingrédient pour la jauge temps réel
+        function classifyIngredient(name) {
+            const n = String(name || '').toLowerCase();
+            if (/poulet|viande|bœuf|boeuf|poisson|thon|œuf|oeuf|egg|chicken|beef|fish|tuna|lentil|lentille|دجاج|بيض|لحم|سمك|عدس|鸡|蛋|牛|鱼|扁豆|куриц|яйц|мяс|рыб|чечевиц|עוף|ביצ|בשר|דג|עדש/.test(n)) {
+                return { fam: 'prot', kcal: 280 };
             }
-            renderIngredients();
-            syncRecommendedBannerRealtime();
-        };
-
-        window.clearAllIngredients = function() {
-            state.ingredients = [];
-            state.recommendedItems = [];
-            document.getElementById('rec-basket-banner').classList.add('hidden');
-            renderIngredients();
-        };
-
-        // Analyse dynamique en temps réel des 4 familles et du % d'atteinte de l'objectif
-        function evaluateBasketBalance() {
-            const items = state.ingredients.map(s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
-            const hasMatch = keywords => items.some(it => keywords.some(k => it.includes(k)));
-
-            const families = {
-                prot: hasMatch(['oeuf', 'poulet', 'viande', 'poisson', 'thon', 'lentille', 'pois', 'dinde', 'بيض', 'دجاج', 'عدس', 'لحم', 'سمك', '蛋', '鸡', '扁豆', '鱼', 'яйц', 'куриц', 'чечевиц', 'рыб', 'ביצ', 'עוף', 'עדש', 'דג']),
-                carb: hasMatch(['riz', 'avoine', 'pate', 'pain', 'patate', 'pomme de terre', 'semoule', 'أرز', 'شوفان', 'بطاطا', 'خبز', '米', '燕麦', '红薯', '面', 'рис', 'овсян', 'батат', 'хлеб', 'אורז', 'שיבולת', 'בטטה', 'לחם']),
-                veg: hasMatch(['tomate', 'brocoli', 'courgette', 'concombre', 'salade', 'carotte', 'legume', 'epinard', 'طماطم', 'بروكلي', 'كوسة', 'خيار', 'خضر', '番茄', '西兰花', '西葫芦', '黄瓜', 'томат', 'брокколи', 'кабач', 'огур', 'עגבנ', 'ברוקולי', 'קישוא', 'מלפפון']),
-                fat: hasMatch(['huile', 'amande', 'noix', 'avocat', 'yaourt', 'fromage', 'زيت', 'لوز', 'زبادي', '油', '巴旦木', '酸奶', 'масл', 'миндал', 'йогурт', 'שמן', 'שקד', 'יוגורט'])
-            };
-
-            const familyScore = Object.values(families).filter(Boolean).length;
-            const quantityScore = Math.min(4, state.ingredients.length);
-            const pct = Math.min(100, Math.round(((familyScore * 15) + (quantityScore * 10))));
-            const coveredKcal = Math.round((state.profile.kcal * pct) / 100);
-
-            return { families, familyScore, pct, coveredKcal };
+            if (/riz|pâte|pate|pain|avoine|pomme de terre|patate|semoule|couscous|rice|bread|oat|potato|أرز|خبز|شوفان|بطاطا|米|面|燕麦|土豆|рис|хлеб|овсян|картоф|אורז|לחם|שיבולת|בטטה|תפוחי/.test(n)) {
+                return { fam: 'carb', kcal: 320 };
+            }
+            if (/huile|beurre|avocat|amande|noix|olive|fromage|yaourt|oil|almond|cheese|yogurt|زيت|لوز|جبن|زبادي|油|杏仁|巴旦木|奶酪|酸奶|масл|миндал|сыр|йогурт|שמן|שקד|גבינ|יוגורט/.test(n)) {
+                return { fam: 'fat', kcal: 240 };
+            }
+            return { fam: 'veg', kcal: 140 };
         }
 
-        function updateGoalProgressDashboard() {
+        function computeKitchenMetrics() {
+            const fams = { prot: false, carb: false, veg: false, fat: false };
+            let estKcal = 0;
+            state.ingredients.forEach(item => {
+                const info = classifyIngredient(item);
+                fams[info.fam] = true;
+                estKcal += info.kcal;
+            });
+            const target = Math.max(300, state.profile.kcal || 2150);
+            const pct = Math.min(100, Math.round((estKcal / target) * 100));
+            return { estKcal, target, pct, fams };
+        }
+
+        function isKitchenThresholdReached() {
+            const { pct } = computeKitchenMetrics();
+            return pct >= 85;
+        }
+
+        // Mise à jour de la jauge d'équilibre et du rappel d'atteinte des besoins
+        window.updateKitchenRealTimeStatus = function() {
+            const { estKcal, target, pct, fams } = computeKitchenMetrics();
+            const kcalLbl = document.getElementById('gauge-kcal-lbl');
+            const pctBadge = document.getElementById('gauge-pct-badge');
             const bar = document.getElementById('gauge-progress-bar');
-            if (!bar) return;
-
-            const { families, pct, coveredKcal } = evaluateBasketBalance();
-            const targetKcal = state.profile.kcal;
-            const isMet = pct >= 85;
-
-            bar.style.width = `${pct}%`;
-            document.getElementById('gauge-kcal-lbl').textContent = `${coveredKcal} / ${targetKcal} kcal`;
-
-            const badge = document.getElementById('gauge-pct-badge');
-            badge.textContent = `${pct}%`;
-            badge.className = isMet
-                ? 'px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-black transition-all'
-                : pct >= 45
-                    ? 'px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 text-xs font-black transition-all'
-                    : 'px-2.5 py-0.5 rounded-lg bg-rose-100 text-rose-900 border border-rose-300 text-xs font-black transition-all';
-
-            // Afficher/masquer le rappel "Besoins atteints" et verrouiller/déverrouiller le bouton Panier recommandé
-            const reminderEl = document.getElementById('needs-met-reminder');
+            const reminder = document.getElementById('needs-met-reminder');
             const reminderTxt = document.getElementById('needs-met-text');
             const recBtn = document.getElementById('btn-rec-basket');
             const recBtnLbl = document.getElementById('btn-rec-basket-lbl');
+            const gateBox = document.getElementById('step3-gate-box');
 
-            if (reminderEl && reminderTxt) {
-                reminderTxt.textContent = t('needs_met_msg');
-                reminderEl.classList.toggle('hidden', !isMet);
+            if (kcalLbl) kcalLbl.textContent = `${estKcal} / ${target} kcal`;
+            if (pctBadge) {
+                pctBadge.textContent = `${pct}%`;
+                pctBadge.className = pct >= 85
+                    ? 'px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-black'
+                    : 'px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 text-xs font-black';
             }
+            if (bar) bar.style.width = `${pct}%`;
 
-            if (recBtn && recBtnLbl) {
-                recBtn.disabled = isMet;
-                if (isMet) {
-                    recBtn.className = 'px-3 py-1.5 rounded-xl bg-slate-200 text-slate-500 border border-slate-300 text-xs font-extrabold flex items-center gap-1.5 cursor-not-allowed opacity-85 transition-all';
-                    recBtnLbl.textContent = t('btn_rec_done');
-                } else {
-                    recBtn.className = 'px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-2xs transition-all active:scale-95';
-                    recBtnLbl.textContent = t('btn_rec');
-                }
-            }
-
-            const map = { prot: 'fam-prot', carb: 'fam-carb', veg: 'fam-veg', fat: 'fam-fat' };
-            Object.entries(map).forEach(([key, id]) => {
-                const el = document.getElementById(id);
+            ['prot', 'carb', 'veg', 'fat'].forEach(k => {
+                const el = document.getElementById(`fam-${k}`);
                 if (!el) return;
-                el.className = families[key]
-                    ? 'px-1.5 py-1.5 rounded-lg bg-emerald-600 text-white border border-emerald-700 shadow-2xs transition-all'
-                    : 'px-1.5 py-1.5 rounded-lg bg-white text-slate-600 border border-slate-200 transition-all';
+                el.className = fams[k]
+                    ? 'px-1.5 py-1.5 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300'
+                    : 'px-1.5 py-1.5 rounded-lg bg-white text-slate-600 border border-slate-200';
             });
-        }
 
-        function renderIngredients() {
-            const container = document.getElementById('ingredients-container');
-            document.getElementById('kitchen-count-badge').textContent = state.ingredients.length;
-            updateGoalProgressDashboard();
+            const reached = pct >= 85;
+            if (reminder) reminder.classList.toggle('hidden', !reached);
+            if (reminderTxt) reminderTxt.textContent = t('needs_met_msg');
+            if (gateBox && reached) gateBox.classList.add('hidden');
 
-            if (state.ingredients.length === 0) {
-                container.innerHTML = `<p class="text-xs text-slate-400 italic self-center w-full text-center py-3">${escapeHtml(t('ing_empty'))}</p>`;
-                return;
+            if (recBtn) {
+                recBtn.disabled = reached;
+                recBtn.className = reached
+                    ? 'px-3 py-1.5 rounded-xl bg-slate-200 text-slate-500 text-xs font-extrabold flex items-center gap-1.5 cursor-not-allowed'
+                    : 'px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-2xs transition-all active:scale-95';
             }
+            if (recBtnLbl) {
+                recBtnLbl.textContent = reached ? t('btn_rec_done') : t('btn_rec');
+            }
+        };
 
-            container.innerHTML = state.ingredients.map((item, idx) => {
-                const isRec = state.recommendedItems.some(r => r.toLowerCase() === item.toLowerCase());
-                const badgeClass = isRec
-                    ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
-                    : 'bg-white border-sky-200 text-sky-950';
-                const iconClass = isRec
-                    ? 'ph-fill ph-sparkle text-emerald-600'
-                    : 'ph-fill ph-check-circle text-orange-500';
-                return `
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-extrabold shadow-2xs ${badgeClass}">
-                        <i class="${iconClass}"></i>
-                        <span>${escapeHtml(item)}</span>
-                        <button type="button" onclick="removeIngredient(${idx})" class="ml-1 text-slate-400 hover:text-red-500 transition-colors">
-                            <i class="ph-bold ph-x"></i>
-                        </button>
-                    </span>`;
-            }).join('');
-        }
-
-        // Calcul du déficit nutritionnel du panier actuel
-        function getBasketDeficitInfo() {
-            const { pct, coveredKcal } = evaluateBasketBalance();
-            const missingKcal = Math.max(0, state.profile.kcal - coveredKcal);
-            return {
-                isInsufficient: pct < 85,
-                missingKcal
-            };
-        }
-
-        // Détection intelligente en temps réel : vérifie si un aliment recommandé est déjà disponible en cuisine
-        function isAlreadyInRealKitchen(cleanRecName) {
-            const realKitchenItems = state.ingredients.filter(
-                ing => !state.recommendedItems.some(r => r.toLowerCase() === ing.toLowerCase())
-            );
-            const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/s\b/g, '').trim();
-            const recNorm = norm(cleanRecName);
-            const recTokens = recNorm.split(/[\s&،,]+/).filter(w => w.length >= 3);
-
-            return realKitchenItems.some(real => {
-                const realNorm = norm(real);
-                if (!realNorm) return false;
-                if (realNorm === recNorm || recNorm.includes(realNorm) || realNorm.includes(recNorm)) return true;
-                return recTokens.some(tok => realNorm.includes(tok));
-            });
-        }
-
-        function syncRecommendedBannerRealtime() {
+        // Synchronise l'encadré du Panier Recommandé en temps réel
+        window.syncRecommendedBannerRealtime = function() {
             const banner = document.getElementById('rec-basket-banner');
-            if (!banner) return;
-            const deficit = getBasketDeficitInfo();
-            if (!deficit.isInsufficient) {
+            const desc = document.getElementById('rec-basket-desc');
+            const listEl = document.getElementById('rec-selectable-list');
+            if (!banner || banner.classList.contains('hidden')) return;
+
+            if (isKitchenThresholdReached()) {
                 banner.classList.add('hidden');
                 return;
             }
-            if (banner.classList.contains('hidden')) return;
-            const desc = document.getElementById('rec-basket-desc');
-            renderSelectablePool();
-            desc.textContent = t('rec_added_msg').replace('{kcal}', state.profile.kcal);
-        }
 
-        window.toggleRecommendedItem = function(cleanName) {
-            const existingIdx = state.ingredients.findIndex(i => i.toLowerCase() === cleanName.toLowerCase());
-            if (existingIdx !== -1) {
-                state.ingredients.splice(existingIdx, 1);
-                state.recommendedItems = state.recommendedItems.filter(i => i.toLowerCase() !== cleanName.toLowerCase());
+            if (desc) desc.textContent = t('rec_added_msg').replace('{kcal}', state.profile.kcal);
+            if (listEl) {
+                const pool = t('rec_pool') || [];
+                listEl.innerHTML = pool.map(raw => {
+                    const cleanName = raw.split('(')[0].split('（')[0].trim();
+                    const alreadyIn = state.ingredients.some(i => i.toLowerCase() === cleanName.toLowerCase());
+                    return `<button type="button" onclick="toggleRecommendedIngredient('${cleanName.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all flex items-center gap-1.5 ${alreadyIn ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-white hover:bg-emerald-100 text-emerald-950 border-emerald-300'}">
+                        <i class="ph-bold ${alreadyIn ? 'ph-check' : 'ph-plus'}"></i>
+                        <span>${raw}</span>
+                    </button>`;
+                }).join('');
+            }
+        };
+
+        window.generateRecommendedBasket = function() {
+            if (isKitchenThresholdReached()) {
+                showToast(t('needs_met_msg'));
+                return;
+            }
+            const banner = document.getElementById('rec-basket-banner');
+            if (banner) banner.classList.remove('hidden');
+            syncRecommendedBannerRealtime();
+        };
+
+        window.toggleRecommendedIngredient = function(name) {
+            const idx = state.ingredients.findIndex(i => i.toLowerCase() === name.toLowerCase());
+            if (idx >= 0) {
+                state.ingredients.splice(idx, 1);
             } else {
-                if (!getBasketDeficitInfo().isInsufficient) {
+                if (isKitchenThresholdReached()) {
                     showToast(t('toast_limit_reached'));
                     return;
                 }
-                state.ingredients.push(cleanName);
-                if (!state.recommendedItems.includes(cleanName)) {
-                    state.recommendedItems.push(cleanName);
-                }
+                state.ingredients.push(translateFoodName(name, state.lang));
             }
             renderIngredients();
             syncRecommendedBannerRealtime();
         };
 
-        function renderSelectablePool() {
-            const pool = (I18N[state.lang] && I18N[state.lang].rec_pool) || I18N.fr.rec_pool;
-            const listEl = document.getElementById('rec-selectable-list');
-            if (!listEl) return;
-
-            // Exclure en temps réel les aliments déjà présents dans la cuisine réelle (écrits ou photographiés)
-            const filteredPool = pool.filter(label => {
-                const cleanName = label.split('(')[0].split('（')[0].trim();
-                return !isAlreadyInRealKitchen(cleanName);
-            });
-
-            listEl.innerHTML = filteredPool.map(label => {
-                const cleanName = label.split('(')[0].split('（')[0].trim();
-                const isSelected = state.ingredients.some(i => i.toLowerCase() === cleanName.toLowerCase());
-                const btnStyle = isSelected
-                    ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs'
-                    : 'bg-white hover:bg-emerald-100/70 text-emerald-950 border-emerald-300';
-                const icon = isSelected
-                    ? '<i class="ph-bold ph-check-square text-amber-300"></i>'
-                    : '<i class="ph-bold ph-square text-emerald-600"></i>';
-                return `
-                    <button type="button" onclick="toggleRecommendedItem('${cleanName.replace(/'/g, "\\'")}')"
-                        class="px-3 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 transition-all active:scale-95 ${btnStyle}">
-                        ${icon}
-                        <span>${escapeHtml(label)}</span>
-                    </button>`;
-            }).join('');
-        }
-
-        window.generateRecommendedBasket = function() {
-            const deficit = getBasketDeficitInfo();
-            const banner = document.getElementById('rec-basket-banner');
-            if (!deficit.isInsufficient) {
-                if (banner) banner.classList.add('hidden');
-                showToast(t('needs_met_msg'));
-                return;
-            }
-            banner.classList.remove('hidden');
-            syncRecommendedBannerRealtime();
-        };
-
-        // Ajout d'un ou plusieurs ingrédients séparés par un point "."
-        window.addManualIngredient = function(e) {
-            e.preventDefault();
+        // Ajout manuel séparé par un point "."
+        window.addManualIngredient = function(event) {
+            if (event) event.preventDefault();
             const inp = document.getElementById('manual-ing-input');
-            const rawText = inp.value.trim();
-            if (!rawText) return;
+            const raw = (inp && inp.value || '').trim();
+            if (!raw) return;
 
-            if (!getBasketDeficitInfo().isInsufficient) {
-                inp.value = '';
+            if (isKitchenThresholdReached()) {
                 showToast(t('toast_limit_reached'));
                 return;
             }
 
-            const parts = rawText.split('.').map(s => s.trim()).filter(Boolean);
-            let addedCount = 0;
-
-            parts.forEach(part => {
-                if (!getBasketDeficitInfo().isInsufficient) return;
-                const formatted = part.charAt(0).toUpperCase() + part.slice(1);
-                if (!state.ingredients.some(i => i.toLowerCase() === formatted.toLowerCase())) {
-                    state.ingredients.push(formatted);
-                    state.recommendedItems = state.recommendedItems.filter(i => i.toLowerCase() !== formatted.toLowerCase());
-                    addedCount++;
+            const parts = raw.split('.').map(s => s.trim()).filter(Boolean);
+            let added = 0;
+            for (const part of parts) {
+                if (isKitchenThresholdReached()) break;
+                const translated = translateFoodName(part, state.lang);
+                if (!state.ingredients.some(i => i.toLowerCase() === translated.toLowerCase())) {
+                    state.ingredients.push(translated);
+                    added++;
                 }
-            });
-
-            inp.value = '';
+            }
+            if (inp) inp.value = '';
             renderIngredients();
             syncRecommendedBannerRealtime();
-            if (addedCount > 1) {
-                showToast(t('toast_batch_added').replace('{n}', addedCount));
-            }
+            if (added > 0) showToast(t('toast_batch_added').replace('{n}', added));
         };
 
-        // Génération des repas (Journée complète 3 repas OU Repas particulier sélectionné) à partir de la cuisine
-        window.generateDietPlan = function(silent = false, bypassGate = false) {
+        window.removeIngredient = function(idx) {
+            state.ingredients.splice(idx, 1);
+            renderIngredients();
+            syncRecommendedBannerRealtime();
+        };
+
+        // Affichage des étiquettes d'ingrédients en cuisine
+        window.renderIngredients = function() {
+            const container = document.getElementById('ingredients-container');
+            const badge = document.getElementById('kitchen-count-badge');
+            if (badge) badge.textContent = state.ingredients.length;
+
+            if (container) {
+                if (state.ingredients.length === 0) {
+                    container.innerHTML = `<p class="text-xs text-slate-500 font-medium leading-relaxed">${t('ing_empty')}</p>`;
+                } else {
+                    container.innerHTML = state.ingredients.map((item, idx) => `
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-sky-200 text-sky-950 text-xs font-extrabold shadow-2xs">
+                            <span>${item}</span>
+                            <button type="button" onclick="removeIngredient(${idx})" class="w-4 h-4 rounded-full bg-red-100 hover:bg-red-500 text-red-600 hover:text-white flex items-center justify-center transition-colors">
+                                <i class="ph-bold ph-x text-[10px]"></i>
+                            </button>
+                        </span>
+                    `).join('');
+                }
+            }
+            updateKitchenRealTimeStatus();
+        };
+
+        // Gestion du clic sur le bouton Étape 3 avec filtre intelligent
+        window.handleStep3ButtonClick = function() {
             if (state.ingredients.length === 0) {
                 showToast(t('toast_empty_ing'));
-                switchTab('kitchen');
                 return;
             }
-
-            const deficitCheck = getBasketDeficitInfo();
             const gateBox = document.getElementById('step3-gate-box');
-            if (!silent && !bypassGate && deficitCheck.isInsufficient) {
-                if (state.activeTab !== 'kitchen') switchTab('kitchen');
-                if (gateBox) {
-                    gateBox.classList.remove('hidden');
-                    gateBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }
+            const gateAlreadyOpen = gateBox && !gateBox.classList.contains('hidden');
+            if (!isKitchenThresholdReached() && !gateAlreadyOpen) {
+                if (gateBox) gateBox.classList.remove('hidden');
                 return;
             }
             if (gateBox) gateBox.classList.add('hidden');
+            generateDietPlan(false, true);
+        };
 
-            const modeSel = document.getElementById('meal-mode-select');
-            const mode = (modeSel && modeSel.value) || state.mealMode || 'all';
-            state.mealMode = mode;
-            const dSel = document.getElementById('diet-quick-mode');
-            if (dSel) dSel.value = mode;
+        // Génération et affichage de l'Étape 3 (Mes Repas)
+        window.generateDietPlan = function(silent, bypassGate) {
+            if (state.ingredients.length === 0) {
+                if (!silent) showToast(t('toast_empty_ing'));
+                return;
+            }
+            if (!silent && !bypassGate && !isKitchenThresholdReached()) {
+                const gateBox = document.getElementById('step3-gate-box');
+                if (gateBox) gateBox.classList.remove('hidden');
+                return;
+            }
 
-            const fullKcal = state.profile.fullDayKcal || state.profile.kcal;
-            const k1 = Math.round(fullKcal * 0.25);
-            const k2 = Math.round(fullKcal * 0.45);
-            const k3 = Math.max(250, fullKcal - k1 - k2);
-            const k4 = Math.max(150, Math.round(fullKcal * 0.15));
-
+            const mode = state.mealMode || 'all';
+            const fullKcal = state.profile.fullDayKcal || state.profile.kcal || 2150;
             const items = [...state.ingredients];
             const pick = (offset, count) => {
                 const res = [];
-                for (let i = 0; i < count; i++) res.push(items[(offset + i) % items.length]);
-                return [...new Set(res)];
+                for (let i = 0; i < Math.min(count, items.length); i++) {
+                    res.push(items[(offset + i) % items.length]);
+                }
+                return res;
             };
 
-            const allMealTemplates = {
-                breakfast: { title: t('meal_1'), kcal: k1, icon: 'ph-sun-horizon', color: 'from-amber-500 to-orange-500', used: pick(0, Math.min(3, items.length)) },
-                lunch: { title: t('meal_2'), kcal: k2, icon: 'ph-sun', color: 'from-sky-800 to-cyan-700', used: pick(1, Math.min(4, items.length)) },
-                dinner: { title: t('meal_3'), kcal: k3, icon: 'ph-moon-stars', color: 'from-indigo-900 to-sky-900', used: pick(2, Math.min(3, items.length)) },
-                snack: { title: t('meal_4'), kcal: k4, icon: 'ph-lightning', color: 'from-emerald-700 to-teal-700', used: pick(0, Math.min(2, items.length)) }
-            };
+            const allMeals = [
+                { key: 'breakfast', title: t('meal_1'), kcal: Math.round(fullKcal * 0.25), icon: 'ph-sun-horizon', color: 'from-amber-500 to-orange-500', foods: pick(0, 3) },
+                { key: 'lunch', title: t('meal_2'), kcal: Math.round(fullKcal * 0.45), icon: 'ph-sun', color: 'from-sky-800 to-cyan-700', foods: pick(1, 4) },
+                { key: 'dinner', title: t('meal_3'), kcal: Math.round(fullKcal * 0.30), icon: 'ph-moon-stars', color: 'from-indigo-800 to-sky-900', foods: pick(2, 3) }
+            ];
+            const snackMeal = { key: 'snack', title: t('meal_4'), kcal: Math.round(fullKcal * 0.15), icon: 'ph-lightning', color: 'from-emerald-600 to-teal-700', foods: pick(0, 2) };
 
-            const meals = mode === 'all'
-                ? [allMealTemplates.breakfast, allMealTemplates.lunch, allMealTemplates.dinner]
-                : [allMealTemplates[mode] || allMealTemplates.lunch];
-
-            const displayedKcal = meals.reduce((sum, m) => sum + m.kcal, 0);
-            state.lastPlan = { date: new Date().toLocaleDateString(), kcal: displayedKcal, meals, ingredientsCount: items.length, mode };
-
-            const titleEl = document.getElementById('diet-res-title');
-            if (titleEl) {
-                titleEl.textContent = mode === 'all' ? t('diet_title') : t('diet_title_single');
-            }
-
-            const deficit = getBasketDeficitInfo();
-            const deficitAlert = document.getElementById('diet-deficit-alert');
-            if (deficit.isInsufficient && mode === 'all') {
-                deficitAlert.classList.remove('hidden');
-                document.getElementById('diet-deficit-desc').textContent = t('deficit_desc')
-                    .replace('{count}', state.ingredients.length)
-                    .replace('{kcal}', deficit.missingKcal);
-            } else {
-                deficitAlert.classList.add('hidden');
-            }
-
-            document.getElementById('diet-advice-text').textContent = `${displayedKcal} kcal • ${items.length} aliment(s)`;
+            const selectedMeals = mode === 'all'
+                ? allMeals
+                : (mode === 'snack' ? [snackMeal] : allMeals.filter(m => m.key === mode));
 
             const grid = document.getElementById('meals-grid');
-            grid.className = meals.length === 1
-                ? 'grid grid-cols-1 max-w-xl mx-auto gap-4'
-                : 'grid grid-cols-1 md:grid-cols-3 gap-4';
-
-            grid.innerHTML = meals.map(m => `
-                <div class="bg-white rounded-3xl overflow-hidden shadow-sm border border-slate-200/80 flex flex-col justify-between">
-                    <div>
-                        <div class="bg-gradient-to-r ${m.color} text-white p-4 flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <i class="ph-fill ${m.icon} text-xl text-amber-200"></i>
-                                <h3 class="font-black text-sm">${escapeHtml(m.title)}</h3>
+            if (grid) {
+                grid.className = selectedMeals.length === 1 ? 'grid grid-cols-1 max-w-xl mx-auto gap-4' : 'grid grid-cols-1 md:grid-cols-3 gap-4';
+                grid.innerHTML = selectedMeals.map(meal => {
+                    const p = Math.round((meal.kcal * 0.27) / 4);
+                    const c = Math.round((meal.kcal * 0.43) / 4);
+                    const f = Math.round((meal.kcal * 0.30) / 9);
+                    return `
+                        <div class="bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden flex flex-col justify-between">
+                            <div>
+                                <div class="bg-gradient-to-r ${meal.color} text-white p-4 flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <i class="ph-fill ${meal.icon} text-xl text-amber-200"></i>
+                                        <h3 class="text-sm font-black">${meal.title}</h3>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-xl bg-black/25 text-xs font-black">${meal.kcal} kcal</span>
+                                </div>
+                                <div class="p-4 space-y-3">
+                                    <div class="grid grid-cols-3 gap-1.5 text-center bg-slate-50 p-2 rounded-xl border border-slate-200/80 text-[11px] font-bold">
+                                        <div><span class="text-slate-500 block">${t('prot')}</span><strong class="text-sky-950">${p}${t('unit_g')}</strong></div>
+                                        <div class="border-x border-slate-200"><span class="text-slate-500 block">${t('carb')}</span><strong class="text-orange-600">${c}${t('unit_g')}</strong></div>
+                                        <div><span class="text-slate-500 block">${t('fat')}</span><strong class="text-emerald-700">${f}${t('unit_g')}</strong></div>
+                                    </div>
+                                    <div>
+                                        <p class="text-[11px] font-extrabold text-slate-600 mb-1.5">${t('prep_lbl')}</p>
+                                        <div class="flex flex-wrap gap-1.5">
+                                            ${meal.foods.map(fName => `<span class="px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-950 text-xs font-bold">${fName}</span>`).join('')}
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                            <span class="px-2.5 py-1 rounded-xl bg-white/20 text-xs font-black">${m.kcal} kcal</span>
                         </div>
-                        <div class="p-4 space-y-3">
-                            <p class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">${escapeHtml(t('prep_lbl'))}</p>
-                            <div class="flex flex-wrap gap-1.5">
-                                ${m.used.map(ing => `<span class="px-2.5 py-1 rounded-xl bg-sky-50 border border-sky-200 text-sky-950 text-xs font-bold">${escapeHtml(ing)}</span>`).join('')}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="px-4 py-3 bg-slate-50 border-t border-slate-100 flex justify-between text-[11px] font-bold text-slate-600">
-                        <span>P: ${Math.round((m.kcal * 0.25) / 4)}g</span>
-                        <span>G: ${Math.round((m.kcal * 0.45) / 4)}g</span>
-                        <span>L: ${Math.round((m.kcal * 0.30) / 9)}g</span>
-                    </div>
-                </div>
-            `).join('');
+                    `;
+                }).join('');
+            }
 
-            if (!silent) switchTab('diet');
+            const { estKcal, target } = computeKitchenMetrics();
+            const deficitAlert = document.getElementById('diet-deficit-alert');
+            const deficitDesc = document.getElementById('diet-deficit-desc');
+            if (deficitAlert && deficitDesc) {
+                if (estKcal < target * 0.85) {
+                    const missing = Math.max(100, target - estKcal);
+                    deficitDesc.textContent = t('deficit_desc').replace('{count}', state.ingredients.length).replace('{kcal}', missing);
+                    deficitAlert.classList.remove('hidden');
+                } else {
+                    deficitAlert.classList.add('hidden');
+                }
+            }
+
+            const adviceEl = document.getElementById('diet-advice-text');
+            if (adviceEl) {
+                adviceEl.textContent = `${state.profile.kcal} kcal • ${state.ingredients.length} ${t('ing_title').toLowerCase()}`;
+            }
+
+            state.lastPlan = {
+                date: new Date().toLocaleDateString(),
+                kcal: state.profile.kcal,
+                mode,
+                ingredients: [...state.ingredients],
+                meals: selectedMeals
+            };
+
+            if (!silent) {
+                showTabUI('diet');
+            }
         };
 
-        // Sauvegarde et affichage de l'historique
+        // Sauvegarde et affichage de l'Historique
         window.saveCurrentDietSnapshot = function() {
             if (!state.lastPlan) return;
-            state.history.unshift({ ...state.lastPlan, id: Date.now() });
-            state.history = state.history.slice(0, 15);
+            state.history.unshift(state.lastPlan);
+            state.history = state.history.slice(0, 20);
             localStorage.setItem('nutriscan_history_v2', JSON.stringify(state.history));
             renderHistory();
             showToast(t('toast_saved'));
         };
 
-        function renderHistory() {
+        window.renderHistory = function() {
             const list = document.getElementById('history-list');
-            document.getElementById('hist-count').textContent = state.history.length;
+            const countEl = document.getElementById('hist-count');
+            if (countEl) countEl.textContent = state.history.length;
+            if (!list) return;
+
             if (state.history.length === 0) {
-                list.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">${escapeHtml(t('hist_empty'))}</p>`;
+                list.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">${t('hist_empty')}</p>`;
                 return;
             }
-            list.innerHTML = state.history.map(item => `
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
-                    <div>
-                        <p class="text-xs font-black text-sky-950">${escapeHtml(item.date)} — <span class="text-orange-600">${item.kcal} kcal</span></p>
-                        <p class="text-[11px] text-slate-500 mt-0.5">${item.meals.map(m => m.used.join(', ')).join(' • ')}</p>
+            list.innerHTML = state.history.map(entry => `
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+                    <div class="flex items-center justify-between text-xs font-extrabold">
+                        <span class="text-sky-950">${entry.date}</span>
+                        <span class="px-2.5 py-0.5 rounded-lg bg-orange-100 text-orange-800">${entry.kcal} kcal</span>
                     </div>
-                    <span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 text-[11px] font-extrabold shrink-0">3 Repas</span>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${(entry.ingredients || []).map(ing => `<span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[11px] font-bold text-slate-700">${ing}</span>`).join('')}
+                    </div>
                 </div>
             `).join('');
-        }
+        };
 
-        // Initialisation au chargement
+        window.showToast = function(msg) {
+            const box = document.getElementById('toast-box');
+            const lbl = document.getElementById('toast-msg');
+            if (!box || !lbl) return;
+            lbl.textContent = msg;
+            box.classList.remove('opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => box.classList.add('opacity-0'), 3200);
+        };
+
         window.addEventListener('DOMContentLoaded', () => {
-            if (localStorage.getItem('nutriscan_gemini_key')) {
-                const dot = document.getElementById('ai-status-dot');
-                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-            }
-            setLanguage('fr');
+            updateAiStatusDot();
+            updateMealModeLabel();
+            calculateNeeds();
             renderIngredients();
             renderHistory();
         });
